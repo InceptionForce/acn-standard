@@ -5,8 +5,10 @@ supported commerce-contract version in this release.
 
 An implementation publishes `GET /.well-known/acn`. The response identifies
 supported versions, transports, document types, security profiles, and the
-message submission endpoint. Discovery is informational; a receiver still
-validates every envelope.
+message submission endpoint. A node additionally publishes `nodeId`,
+`nodeKeys`, the `profiles` it implements and, when its negotiation bound is
+not 20, `maxCounteroffers` (`federation.md` shows the full document).
+Discovery is informational; a receiver still validates every envelope.
 
 Clients may send `ACN-Version` on `/v1` requests. Omitting it selects `0.1` for
 backward compatibility. An unsupported value returns HTTP 426 and an ACN
