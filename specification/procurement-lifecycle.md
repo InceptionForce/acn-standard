@@ -1,5 +1,9 @@
 # Procurement lifecycle 0.1
 
+The execution model these rules run in — state names, the full transition
+table, idempotency and sequence conformance — is in
+[`transaction-execution.md`](transaction-execution.md).
+
 ## Request for quote
 
 A buyer creates a `request_for_quote`. It MUST contain at least one item, a
@@ -62,8 +66,8 @@ reversal, or dispute flow.
 ## Invoice and payment intent boundary
 
 The supplier may invoice only after delivery. The invoice retains order
-currency and satisfies `total = subtotal + tax`. ACN Cloud 0.1 also requires
-the total to equal the order total.
+currency and satisfies `total = subtotal + tax`. Version 0.1 has a single
+invoice per transaction, so its total MUST equal the order total.
 
 The buyer may create a payment intent for the exact invoice amount. It records
 an orchestration request only. A `payment_result` separately records provider
@@ -91,6 +95,7 @@ lifecycle message. The dispute records category, description, and optional
 amount without replacing the order or payment state. The counterparty resolves
 the open dispute as accepted, rejected, partial, or withdrawn. ACN 0.1 supports
 one open dispute per transaction; later versions may support parallel cases.
+
 ## Quotation negotiation
 
 After a supplier quotation, the buyer may send `quotation_counteroffer`. Its
@@ -101,10 +106,12 @@ remain constrained by the opening RFQ; prices and commercial terms may change.
 The supplier may respond with a revised `quotation`. A revised quotation uses
 the same quotation document shape but `inReplyTo` identifies the latest
 counteroffer. Participants must strictly alternate. A managed implementation
-must reject acceptance of a superseded or expired quotation. ACN Cloud limits
-negotiation to 20 counteroffers per transaction to bound resource consumption;
-direct implementations must publish any different limit during discovery.
-# Returns and credits
+must reject acceptance of a superseded or expired quotation. Implementations
+MUST bound negotiation; the default is 20 counteroffers per transaction, and an
+implementation using a different bound MUST publish it as `maxCounteroffers`
+in `GET /.well-known/acn`.
+
+## Returns and credits
 
 After a buyer-opened dispute, a supplier MAY send `return_authorization`. The
 authorization references the dispute and bounds returnable order lines, quantities,

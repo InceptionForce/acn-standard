@@ -5,6 +5,8 @@ from pathlib import Path
 
 from . import (
     ContractError,
+    load_scenarios,
+    run_scenarios,
     parse_a2a_message,
     validate_envelope,
     verify_envelope_signature,
@@ -39,7 +41,15 @@ def main(argv=None):
     verify.add_argument("--public-key", required=True)
     suite = sub.add_parser("suite")
     suite.add_argument("directory")
+    sequences = sub.add_parser("sequences")
+    sequences.add_argument(
+        "directory",
+        nargs="?",
+        help="scenario directory; defaults to the bundled conformance/sequences",
+    )
     args = parser.parse_args(argv)
+    if args.command == "sequences":
+        return run_sequences(args.directory)
     results = []
     paths = (
         [Path(args.path)]
@@ -63,6 +73,18 @@ def main(argv=None):
             results.append(report(False, args.command, path, exc))
     output = {
         "conformant": all(item["conformant"] for item in results),
+        "results": results,
+    }
+    print(json.dumps(output, separators=(",", ":")))
+    return 0 if output["conformant"] else 1
+
+
+def run_sequences(directory):
+    """Run sequence scenarios against the reference transaction engine."""
+    results = [result.to_dict() for result in run_scenarios(load_scenarios(directory))]
+    output = {
+        "conformant": all(item["passed"] for item in results),
+        "specVersion": "0.1",
         "results": results,
     }
     print(json.dumps(output, separators=(",", ":")))

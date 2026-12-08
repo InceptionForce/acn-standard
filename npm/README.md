@@ -1,18 +1,34 @@
 # ACN TypeScript SDK
 
-Typed, zero-runtime-dependency helpers for ACN 0.1, including envelope construction,
-Ed25519 Web Crypto signing, direct submission, and the formal A2A 1.0 binding.
+Typed, zero-runtime-dependency helpers for ACN 0.1: envelope construction,
+Ed25519 Web Crypto signing, native submission, the A2A 1.0 binding and the
+delivery inbox. Not yet published to npm — build from source with
+`npm ci && npm run build`.
 
 ```ts
-import {AcnClient, buildEnvelope} from "@agent-commerce-network/sdk";
+import {AcnClient, buildEnvelope, signEnvelope} from "@agent-commerce-network/sdk";
 
 const envelope = buildEnvelope({
-  documentType: "request-for-quote",
-  sender: "agent:buyer",
-  recipient: "agent:seller",
-  document: {currency: "USD", lineItems: []},
+  documentType: "request_for_quote",
+  sender: "agent:company-a:procurement",
+  recipient: "agent:company-b:sales",
+  document: {
+    currency: "GHS",
+    deliveryLocation: "Accra, GH",
+    responseDeadline: new Date(Date.now() + 8 * 3600_000).toISOString(),
+    items: [{lineId: "line-1", description: "Blue 0.45mm PPGL roofing sheets",
+             quantity: "500", unit: "sheet"}],
+  },
 });
-const result = await new AcnClient("https://acn.example.com").submit(envelope);
+const signed = await signEnvelope(envelope, privateKey, "key:company-a:2026-01");
+const result = await new AcnClient("https://acn.example.com").submit(signed);
+// {transactionId, messageId, status: "rfq_open", duplicate: false}
 ```
 
-Remote endpoints must use HTTPS; only `http://localhost` is accepted for development.
+Receiving: `claimDeliveries(proof)` returns leased deliveries; finish each
+with `acknowledgeDelivery(deliveryId, proof, leaseId)` or
+`rejectDelivery(deliveryId, proof, reason, leaseId)`.
+
+Remote endpoints must use HTTPS; only `http://localhost` is accepted for
+development. The full protocol reference is the repository
+[README](../README.md).

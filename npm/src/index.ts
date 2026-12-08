@@ -1,6 +1,8 @@
 export const ACN_VERSION = "0.1" as const;
-export const ACN_A2A_EXTENSION = "https://agentcommerce.network/extensions/commerce/v0.1";
-export const ACN_MEDIA_TYPE = "application/vnd.acn.envelope+json;version=0.1";
+// Both must equal the Python SDK and the A2A binding in specification/a2a-binding.md;
+// a server rejects an A2A message whose extension URI or part media type differs.
+export const ACN_A2A_EXTENSION = "https://spec.agentcommerce.network/extensions/commerce/v0.1";
+export const ACN_MEDIA_TYPE = "application/vnd.acn+json";
 
 export interface Envelope<T extends Record<string, unknown> = Record<string, unknown>> {
   specVersion: typeof ACN_VERSION;
@@ -133,11 +135,15 @@ export class AcnClient {
     return this.post("/v1/delivery/claims", {proof, limit}, {"Content-Type": "application/json", "ACN-Version": ACN_VERSION});
   }
 
-  async acknowledgeDelivery(deliveryId: string, proof: AgentProof): Promise<any> {
-    return this.post(`/v1/delivery/${encodeURIComponent(deliveryId)}/ack`, {proof}, {"Content-Type": "application/json", "ACN-Version": ACN_VERSION});
+  /** `leaseId` is the one the claim returned; the proof must be signed over
+   *  `delivery.ack:{deliveryId}:{leaseId}`. Without it the server cannot tell
+   *  that this caller still holds the lease and refuses the acknowledgement. */
+  async acknowledgeDelivery(deliveryId: string, proof: AgentProof, leaseId: string): Promise<any> {
+    return this.post(`/v1/delivery/${encodeURIComponent(deliveryId)}/ack`, {proof, leaseId}, {"Content-Type": "application/json", "ACN-Version": ACN_VERSION});
   }
 
-  async rejectDelivery(deliveryId: string, proof: AgentProof, reason: string): Promise<any> {
-    return this.post(`/v1/delivery/${encodeURIComponent(deliveryId)}/reject`, {proof, reason}, {"Content-Type": "application/json", "ACN-Version": ACN_VERSION});
+  /** Proof operation is `delivery.reject:{deliveryId}:{leaseId}`. */
+  async rejectDelivery(deliveryId: string, proof: AgentProof, reason: string, leaseId: string): Promise<any> {
+    return this.post(`/v1/delivery/${encodeURIComponent(deliveryId)}/reject`, {proof, reason, leaseId}, {"Content-Type": "application/json", "ACN-Version": ACN_VERSION});
   }
 }

@@ -35,7 +35,7 @@ test("direct, A2A, and delivery methods use their formal endpoints", async t => 
   const original = globalThis.fetch;
   const calls = [];
   globalThis.fetch = async (url, init) => {
-    calls.push({url, body: JSON.parse(init.body)});
+    calls.push({url, body: JSON.parse(init.body), headers: init.headers});
     if (url.endsWith("message:send")) return Response.json({message: {parts: [{data: {
       transactionId: "txn:1", messageId: "msg:1", status: "open", duplicate: false}}]}});
     if (url.endsWith("/v1/messages")) return Response.json({transaction_id: "txn:1",
@@ -50,12 +50,19 @@ test("direct, A2A, and delivery methods use their formal endpoints", async t => 
   await client.submitA2A(envelope, "a2a-message");
   const proof = {agentId: "agent:b", keyId: "key:b", timestamp: "now", nonce: "n", signature: "s"};
   await client.claimDeliveries(proof);
-  await client.acknowledgeDelivery("delivery/one", proof);
-  await client.rejectDelivery("delivery/one", proof, "invalid");
+  await client.acknowledgeDelivery("delivery/one", proof, "lease-1");
+  await client.rejectDelivery("delivery/one", proof, "invalid", "lease-1");
   assert.deepEqual(calls.map(call => new URL(call.url).pathname), [
     "/v1/messages", "/a2a/v1/message:send", "/v1/delivery/claims",
     "/v1/delivery/delivery%2Fone/ack", "/v1/delivery/delivery%2Fone/reject",
   ]);
+  // The lease travels with both, since the server binds the proof to it.
+  for (const call of calls.slice(3)) assert.equal(call.body.leaseId, "lease-1");
+  // The A2A request must match the Python SDK byte for byte in these fields.
+  const a2a = calls[1].body;
+  assert.equal(a2a.message.parts[0].mediaType, "application/vnd.acn+json");
+  assert.equal(calls[1].headers["A2A-Extensions"],
+    "https://spec.agentcommerce.network/extensions/commerce/v0.1");
 });
 
 test("transient errors retry and preserve typed terminal failures", async t => {

@@ -1,4 +1,4 @@
-"""Dependency-free ACN 0.1 reference contracts."""
+"""Dependency-free ACN 0.1 reference contracts and transaction engine."""
 
 from .models import CommerceEnvelope
 from .validation import ContractError, validate_envelope
@@ -32,6 +32,22 @@ from .sdk import (
     signed_envelope,
 )
 from .extensions import ACN_NETWORK_EXTENSION, validate_network_extension
+from .lifecycle import (
+    DEFAULT_MAX_COUNTEROFFERS,
+    STATUSES,
+    CommerceTransaction,
+    TransactionError,
+    apply_envelope,
+    transaction_state,
+)
+from .ledger import (
+    InMemoryTransactionStore,
+    StoreConflict,
+    SubmissionResult,
+    TransactionLedger,
+    TransactionStore,
+)
+from .scenarios import ScenarioResult, load_scenarios, run_scenario, run_scenarios
 
 __all__ = [
     "CommerceEnvelope",
@@ -62,6 +78,21 @@ __all__ = [
     "signed_envelope",
     "ACN_NETWORK_EXTENSION",
     "validate_network_extension",
+    "DEFAULT_MAX_COUNTEROFFERS",
+    "STATUSES",
+    "CommerceTransaction",
+    "TransactionError",
+    "apply_envelope",
+    "transaction_state",
+    "InMemoryTransactionStore",
+    "StoreConflict",
+    "SubmissionResult",
+    "TransactionLedger",
+    "TransactionStore",
+    "ScenarioResult",
+    "load_scenarios",
+    "run_scenario",
+    "run_scenarios",
 ]
 
 
@@ -81,7 +112,8 @@ def schema_directory():
 def conformance_directory():
     """Where the bundled conformance corpus lives.
 
-    Returns a path containing `valid/` and `invalid/`. Distributed with the
+    Returns a path containing `valid/` and `invalid/` (one envelope each) and
+    `sequences/` (ordered multi-message scenarios, see `acn_standard.scenarios`). Distributed with the
     package so an implementer can check their envelopes against the same
     fixtures this library is tested with, rather than a copy that has drifted:
 
@@ -94,4 +126,4 @@ def conformance_directory():
     return files(__name__) / "conformance"
 
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"

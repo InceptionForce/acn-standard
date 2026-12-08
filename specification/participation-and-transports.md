@@ -6,7 +6,8 @@ binding, not a prerequisite for using ACN.
 ## Participation model
 
 An unknown client may read ACN discovery and the public A2A Agent Card, but it
-may not create commerce state. A participating company or developer must:
+may not create commerce state. Registration is not yet a normative interface
+(see `overview.md`); today a participant on a managed ACN Cloud network must:
 
 1. Register an organization with ACN Cloud.
 2. Register one or more agents owned by that organization.
@@ -41,7 +42,7 @@ message:
 POST /a2a/v1/message:send
 Content-Type: application/a2a+json
 A2A-Version: 1.0
-A2A-Extensions: https://agentcommerce.network/extensions/commerce/v0.1
+A2A-Extensions: https://spec.agentcommerce.network/extensions/commerce/v0.1
 ```
 
 Registration is still required. A2A provides discovery, framing, and transport;
@@ -60,9 +61,8 @@ ERP connector      -- /v1/messages ----------> goods_receipt and invoice
 Payment A2A agent  -- /a2a/v1/message:send ---> payment_result
 ```
 
-Both endpoints use the same identity checks, MongoDB transaction engine,
-lifecycle rules, audit chain, delivery inbox, connector jobs, and idempotency
-ledger. Retrying the same envelope through another binding does not create a
+Both endpoints use the same identity checks, transaction state machine
+(`transaction-execution.md`), idempotency ledger, audit and delivery. Retrying the same envelope through another binding does not create a
 second commerce operation.
 
 ## Selection rule

@@ -1,0 +1,227 @@
+{
+  "id": "invalid-19-over-shipment",
+  "title": "Shipping more than was ordered",
+  "description": "",
+  "specReference": "procurement-lifecycle.md#order-acknowledgement-and-fulfillment",
+  "steps": [
+    {
+      "envelope": {
+        "specVersion": "0.1",
+        "messageId": "msg_rfq000001",
+        "transactionId": "txn_purchase0001",
+        "documentType": "request_for_quote",
+        "sender": "agent:company-a:procurement",
+        "recipient": "agent:company-b:sales",
+        "createdAt": "2026-08-15T10:00:00Z",
+        "expiresAt": "2026-08-16T10:00:00Z",
+        "idempotencyKey": "company-a-rfq-1",
+        "document": {
+          "currency": "GHS",
+          "deliveryLocation": "Accra, GH",
+          "responseDeadline": "2026-08-15T18:00:00Z",
+          "items": [
+            {
+              "lineId": "line-1",
+              "sku": "PPGL-0.45-BLUE",
+              "description": "Blue 0.45mm PPGL roofing sheets",
+              "quantity": "500",
+              "unit": "sheet",
+              "specifications": {
+                "colour": "blue",
+                "thicknessMm": "0.45"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outcome": "accepted",
+        "state": {
+          "status": "rfq_open"
+        }
+      }
+    },
+    {
+      "envelope": {
+        "specVersion": "0.1",
+        "messageId": "msg_quote00001",
+        "transactionId": "txn_purchase0001",
+        "documentType": "quotation",
+        "sender": "agent:company-b:sales",
+        "recipient": "agent:company-a:procurement",
+        "createdAt": "2026-08-15T10:30:00Z",
+        "expiresAt": "2026-08-16T10:30:00Z",
+        "idempotencyKey": "company-b-quote-1",
+        "inReplyTo": "msg_rfq000001",
+        "document": {
+          "currency": "GHS",
+          "validUntil": "2026-08-16T08:00:00Z",
+          "lines": [
+            {
+              "rfqLineId": "line-1",
+              "quantity": "500",
+              "unit": "sheet",
+              "unitPrice": "85.00",
+              "lineTotal": "42500.00"
+            }
+          ],
+          "total": "42500.00",
+          "paymentTerms": "30% deposit, balance on delivery",
+          "deliveryTerms": "Delivered to Accra within 2 business days"
+        }
+      },
+      "expect": {
+        "outcome": "accepted",
+        "state": {
+          "status": "quoted"
+        }
+      }
+    },
+    {
+      "envelope": {
+        "specVersion": "0.1",
+        "messageId": "msg_accept0001",
+        "transactionId": "txn_purchase0001",
+        "documentType": "quotation_acceptance",
+        "sender": "agent:company-a:procurement",
+        "recipient": "agent:company-b:sales",
+        "createdAt": "2026-08-15T11:00:00Z",
+        "expiresAt": "2026-08-16T11:00:00Z",
+        "idempotencyKey": "company-a-accept-1",
+        "inReplyTo": "msg_quote00001",
+        "document": {
+          "quotationMessageId": "msg_quote00001"
+        }
+      },
+      "expect": {
+        "outcome": "accepted",
+        "state": {
+          "status": "quote_accepted"
+        }
+      }
+    },
+    {
+      "envelope": {
+        "specVersion": "0.1",
+        "messageId": "msg_approval001",
+        "transactionId": "txn_purchase0001",
+        "documentType": "approval_evidence",
+        "sender": "agent:company-a:procurement",
+        "recipient": "agent:company-b:sales",
+        "createdAt": "2026-08-15T11:05:00Z",
+        "expiresAt": "2026-08-16T11:05:00Z",
+        "idempotencyKey": "company-a-approval-1",
+        "inReplyTo": "msg_accept0001",
+        "document": {
+          "acceptanceMessageId": "msg_accept0001",
+          "evidenceId": "APR-2026-0001",
+          "policyId": "purchase-over-10000-v1",
+          "decision": "approved",
+          "decidedAt": "2026-08-15T11:04:00Z",
+          "approver": "agent:company-a:procurement"
+        }
+      },
+      "expect": {
+        "outcome": "accepted",
+        "state": {
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "envelope": {
+        "specVersion": "0.1",
+        "messageId": "msg_order00001",
+        "transactionId": "txn_purchase0001",
+        "documentType": "purchase_order",
+        "sender": "agent:company-a:procurement",
+        "recipient": "agent:company-b:sales",
+        "createdAt": "2026-08-15T11:10:00Z",
+        "expiresAt": "2026-08-16T11:10:00Z",
+        "idempotencyKey": "company-a-order-1",
+        "inReplyTo": "msg_approval001",
+        "document": {
+          "orderNumber": "PO-2026-0001",
+          "quotationMessageId": "msg_quote00001",
+          "currency": "GHS",
+          "deliveryLocation": "Accra, GH",
+          "lines": [
+            {
+              "rfqLineId": "line-1",
+              "quantity": "500",
+              "unit": "sheet",
+              "unitPrice": "85.00",
+              "lineTotal": "42500.00"
+            }
+          ],
+          "total": "42500.00"
+        }
+      },
+      "expect": {
+        "outcome": "accepted",
+        "state": {
+          "status": "ordered"
+        }
+      }
+    },
+    {
+      "envelope": {
+        "specVersion": "0.1",
+        "messageId": "msg_orderack01",
+        "transactionId": "txn_purchase0001",
+        "documentType": "order_acknowledgement",
+        "sender": "agent:company-b:sales",
+        "recipient": "agent:company-a:procurement",
+        "createdAt": "2026-08-15T11:20:00Z",
+        "expiresAt": "2026-08-16T11:20:00Z",
+        "idempotencyKey": "company-b-order-ack-1",
+        "inReplyTo": "msg_order00001",
+        "document": {
+          "purchaseOrderMessageId": "msg_order00001",
+          "orderNumber": "PO-2026-0001",
+          "accepted": true,
+          "expectedDeliveryAt": "2026-08-18T16:00:00Z"
+        }
+      },
+      "expect": {
+        "outcome": "accepted",
+        "state": {
+          "status": "order_acknowledged"
+        }
+      }
+    },
+    {
+      "envelope": {
+        "specVersion": "0.1",
+        "messageId": "msg_shipment001",
+        "transactionId": "txn_purchase0001",
+        "documentType": "shipment_notice",
+        "sender": "agent:company-b:sales",
+        "recipient": "agent:company-a:procurement",
+        "createdAt": "2026-08-17T08:00:00Z",
+        "expiresAt": "2026-08-18T08:00:00Z",
+        "idempotencyKey": "company-b-shipment-1",
+        "inReplyTo": "msg_orderack01",
+        "document": {
+          "shipmentId": "SHIP-001",
+          "purchaseOrderMessageId": "msg_order00001",
+          "orderNumber": "PO-2026-0001",
+          "shippedAt": "2026-08-17T07:45:00Z",
+          "carrier": "ACN Freight",
+          "trackingReference": "TRACK-001",
+          "lines": [
+            {
+              "rfqLineId": "line-1",
+              "quantity": "600",
+              "unit": "sheet"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outcome": "rejected"
+      },
+      "reason": "cumulative shipped quantity cannot exceed the order"
+    }
+  ]
+}

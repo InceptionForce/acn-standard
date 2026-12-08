@@ -7,7 +7,7 @@ name = "acn-standard"
 # Single-sourced from acn_standard.__version__ so a release cannot ship a
 # package whose metadata and library disagree about what it is.
 dynamic = ["version"]
-description = "Reference contracts and conformance tools for Agent Commerce Network"
+description = "Reference contracts, transaction engine and conformance tools for Agent Commerce Network"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 # 50.0.0 is the floor that clears PYSEC-2026-3552; the earlier advisories in
@@ -48,6 +48,7 @@ target-version = ["py311"]
 acn_standard = [
     "conformance/valid/*.json",
     "conformance/invalid/*.json",
+    "conformance/sequences/*.json",
     "schemas/*.json",
     "schemas/*/*.json",
 ]

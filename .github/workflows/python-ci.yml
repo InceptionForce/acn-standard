@@ -57,6 +57,7 @@ jobs:
         run: |
           acn-conformance suite py/src/acn_standard/conformance/valid
           acn-conformance validate py/src/acn_standard/conformance/valid/request-for-quote.json
+          acn-conformance sequences
 
   package:
     runs-on: ubuntu-latest
