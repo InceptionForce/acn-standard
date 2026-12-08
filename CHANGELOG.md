@@ -30,6 +30,30 @@ Wire version is unchanged (`0.1`); every 0.1.1 envelope is still valid.
   consumers are affected.
 - README is now the single reference; `FINAL-GUIDE.md` points to it.
 
+### Network profiles and reference node
+
+- New normative specifications: `registry.md` (signed records, key
+  resolution, recommended registration interface), `directory.md`,
+  `connections-and-authorization.md` (capability vocabulary, connections, the
+  authorization rule), `delivery-inbox.md` (now normative, plus participant
+  transaction reads), `federation.md` (node identity, peering, node request
+  proofs, organization binding, prepare-forward-commit), `node-conformance.md`.
+- `acn_standard.capabilities`: the capability required for each document type,
+  previously ACN Cloud's private vocabulary.
+- `acn_standard.node` and the `acn-node` command: a dependency-free reference
+  node (stdlib HTTP, SQLite or memory) implementing every profile, configured
+  by `ACN_NODE_*` environment variables.
+- `acn_standard.harness` and `acn-conformance node`: live conformance against a
+  node or a federated pair — registration, resolution, directory,
+  connections, identity, an eleven-document transaction across nodes,
+  delivery, state agreement and revocation.
+- `TransactionLedger.prepare` / `commit` and `encode_transaction` /
+  `decode_transaction` for federating and persistent nodes.
+- Adversarial tests: unconfigured and impersonating nodes, replayed and
+  body-swapped node proofs, spoofed senders, organization hijack, tampered
+  records, peer outage mid-transaction (nothing committed, retry applied once),
+  key rotation across nodes, suspension, lease expiry, SQLite restart.
+
 ## 0.1.0 - 2026-08-16
 
 - Initial ACN procurement, payment, fulfillment, cancellation, and dispute contracts.

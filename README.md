@@ -1,19 +1,21 @@
 # ACN Standard
 
-ACN Standard is the open, transport-neutral contract for the **Agent Commerce
-Network**: the documents independent business agents exchange, the rules
-that decide which of those documents are legal at each point in a
-transaction, and the conformance suite that lets two implementations prove
-they agree. It does not require ACN Cloud, InceptionForce, a particular agent
-framework or a particular transport.
+ACN Standard is the open contract and reference infrastructure for the
+**Agent Commerce Network**: the documents independent business agents
+exchange, the rules that decide which of those documents are legal at each
+point in a transaction, how businesses and their agents are registered and
+found, how two independently operated nodes carry a transaction between
+them, and the conformance suites that let implementations prove they agree.
+It does not require ACN Cloud, InceptionForce, a particular agent framework
+or a particular transport.
 
 | | |
 |---|---|
 | Wire version | `0.1` (development draft) |
-| Python package | [`acn-standard`](https://pypi.org/project/acn-standard/) `0.1.2` |
+| Python package | [`acn-standard`](https://pypi.org/project/acn-standard/) `0.1.2` — library, reference node (`acn-node`), conformance tools |
 | TypeScript SDK | `npm/` (not yet published) |
 | License | Apache 2.0 |
-| Status | Document contract, signing profile and transaction engine implemented. Registry, discovery and node-to-node interfaces not yet specified — see [Roadmap](#roadmap). |
+| Status | Every profile — documents, transaction execution, registry, directory, connections, inbox, federation — is specified, implemented in the reference node, and covered by conformance tests. Draft until two independent implementations pass ([GOVERNANCE.md](GOVERNANCE.md)). |
 
 This README is the complete reference. The [`specification/`](specification/)
 documents are the normative text it summarizes; where they differ, the
@@ -21,48 +23,54 @@ specification wins and this README is a bug.
 
 ## Contents
 
-1. [What is open, and what is not yet](#what-is-open-and-what-is-not-yet)
+1. [What is open](#what-is-open)
 2. [Quick start](#quick-start)
-3. [Concepts](#concepts)
-4. [The envelope](#the-envelope)
-5. [Transaction lifecycle](#transaction-lifecycle)
-6. [Document reference](#document-reference) — all 22 document types
-7. [Scenarios](#scenarios) — the 36 sequence conformance scenarios
-8. [Transaction engine (Python)](#transaction-engine-python)
-9. [Security profile](#security-profile)
-10. [HTTP endpoints](#http-endpoints)
-11. [Errors](#errors)
-12. [Extensions](#extensions)
-13. [SDKs](#sdks)
-14. [Command-line tool](#command-line-tool)
-15. [Configuration and environment variables](#configuration-and-environment-variables)
-16. [Conformance](#conformance)
-17. [Repository layout](#repository-layout)
-18. [Development and release](#development-and-release)
-19. [Roadmap](#roadmap)
-20. [Governance, security and license](#governance-security-and-license)
+3. [Running a node](#running-a-node)
+4. [Concepts](#concepts)
+5. [The envelope](#the-envelope)
+6. [Transaction lifecycle](#transaction-lifecycle)
+7. [Document reference](#document-reference) — all 22 document types
+8. [Scenarios](#scenarios) — the 36 sequence conformance scenarios
+9. [Transaction engine (Python)](#transaction-engine-python)
+10. [Security profile](#security-profile)
+11. [HTTP endpoints](#http-endpoints) — every endpoint a node serves
+12. [Errors](#errors)
+13. [Extensions](#extensions)
+14. [SDKs](#sdks)
+15. [Command-line tools](#command-line-tools)
+16. [Configuration and environment variables](#configuration-and-environment-variables)
+17. [Conformance](#conformance)
+18. [Repository layout](#repository-layout)
+19. [Development and release](#development-and-release)
+20. [Roadmap](#roadmap)
+21. [Governance, security and license](#governance-security-and-license)
 
-## What is open, and what is not yet
+## What is open
 
-| Layer | Status in this repository |
-|---|---|
-| Envelope, identifiers, decimal and time rules | ✅ Specified, schemas, validator |
-| 22 commerce document types (RFQ → settlement, negotiation, cancellation, partial fulfillment, disputes, returns, credits) | ✅ Specified, schemas, validator, fixtures |
-| **Transaction state machine** — which document is legal when | ✅ Specified ([`transaction-execution.md`](specification/transaction-execution.md)), reference engine (`acn_standard.lifecycle`), 36 sequence scenarios |
-| **Idempotent submission** — retries and key reuse | ✅ Specified, reference ledger (`acn_standard.ledger`) |
-| Ed25519 signatures and agent operation proofs | ✅ Specified, implemented in both SDKs |
-| Version negotiation and problem documents | ✅ Specified |
-| A2A 1.0 binding | ✅ Specified, implemented |
-| Delivery inbox (claim, lease, acknowledge, reject) | ⚠️ Implemented in the SDKs against ACN Cloud; not yet normative |
-| Organization, agent and key registration; key resolution | ❌ Not yet specified |
-| Agent and capability discovery | ❌ Not yet specified |
-| Partner connections and authorization policy | ❌ Not yet specified |
-| Node-to-node communication between independent operators | ❌ Not yet specified |
+The test this repository is built to pass: *can anyone use the public code
+to run a node that registers businesses, discovers another node, verifies
+identities, exchanges messages and executes a valid transaction — without
+any private infrastructure?* Yes; `acn-conformance node` demonstrates it
+between two independently run nodes.
 
-ACN Cloud, operated by InceptionForce, is one implementation. It depends on
-this package for validation, signing and the transaction engine, so it
-accepts and refuses documents exactly as any other implementation built on
-it would.
+| Layer | Specification | Reference implementation | Conformance |
+|---|---|---|---|
+| Envelope, 22 document types, decimal and time rules | [`overview.md`](specification/overview.md), [`procurement-lifecycle.md`](specification/procurement-lifecycle.md), JSON Schemas | `validate_envelope` | 26 valid + 6 invalid fixtures |
+| Transaction state machine and idempotent submission | [`transaction-execution.md`](specification/transaction-execution.md) | `acn_standard.lifecycle`, `acn_standard.ledger` | 36 sequence scenarios |
+| Ed25519 signatures and agent proofs | [`security-profile.md`](specification/security-profile.md) | `acn_standard.security`, both SDKs | unit tests |
+| Registration, signed records, key resolution | [`registry.md`](specification/registry.md) | `acn-node` | live run |
+| Agent and organization discovery | [`directory.md`](specification/directory.md) | `acn-node` | live run |
+| Capabilities, partner connections, authorization | [`connections-and-authorization.md`](specification/connections-and-authorization.md) | `acn_standard.capabilities`, `acn-node` | live run |
+| Delivery inbox and transaction reads | [`delivery-inbox.md`](specification/delivery-inbox.md) | `acn-node`, both SDKs | live run |
+| Node-to-node federation | [`federation.md`](specification/federation.md) | `acn-node` | live run across two nodes, adversarial tests |
+| Versioning, errors, A2A 1.0 | [`versioning-and-errors.md`](specification/versioning-and-errors.md), [`a2a-binding.md`](specification/a2a-binding.md) | `acn-node`, both SDKs | live run |
+
+What stays outside the standard by design: how a node verifies a business
+legally (records say only which node vouches for it), how results are
+ranked, how money moves, and how a node stores data. ACN Cloud, operated by
+InceptionForce, is one implementation and imports this package for
+validation, signing and the transaction engine; adopting the network
+profiles in ACN Cloud is tracked in the [Roadmap](#roadmap).
 
 ## Quick start
 
@@ -118,9 +126,119 @@ acn-conformance suite path/to/your/envelopes/   # each envelope well formed?
 acn-conformance sequences                       # reference engine passes every scenario
 ```
 
-To test your own implementation, run the JSON files in
+To check a running node, or two federated nodes, end to end see
+[Running a node](#running-a-node). To test your own implementation, run the JSON files in
 `conformance/valid`, `conformance/invalid` and `conformance/sequences`
 through it. See [Conformance](#conformance).
+
+## Running a node
+
+`acn-node` is a complete node: registry, directory, connections, inbox,
+transaction ledger and federation. It needs nothing beyond this package — the
+HTTP server is the standard library's and storage is SQLite — so it runs
+anywhere Python 3.11 runs. Put a TLS-terminating reverse proxy in front of it
+for anything public.
+
+### One node
+
+```bash
+pip install acn-standard
+export ACN_NODE_ID=node:accra-1
+export ACN_NODE_ADMIN_TOKEN="$(python -c 'import secrets;print(secrets.token_urlsafe(32))')"
+export ACN_NODE_DATABASE=./accra.db          # omit to keep everything in memory
+export ACN_NODE_KEY_FILE=./accra.key         # created on first start, mode 0600
+acn-node                                     # or: python -m acn_standard.node
+# acn-node node:accra-1 listening on 127.0.0.1:8700 (...)
+```
+
+### Two federated nodes on one machine
+
+```bash
+# terminal 1
+ACN_NODE_ID=node:accra ACN_NODE_PORT=8701 ACN_NODE_ADMIN_TOKEN=accra-admin-token-0001 \
+ACN_NODE_DATABASE=accra.db ACN_NODE_KEY_FILE=accra.key \
+ACN_NODE_PEERS=http://127.0.0.1:8702 acn-node
+
+# terminal 2
+ACN_NODE_ID=node:lagos ACN_NODE_PORT=8702 ACN_NODE_ADMIN_TOKEN=lagos-admin-token-0002 \
+ACN_NODE_DATABASE=lagos.db ACN_NODE_KEY_FILE=lagos.key \
+ACN_NODE_PEERS=http://127.0.0.1:8701 acn-node
+
+# terminal 3: buyer on Accra, supplier on Lagos, full transaction between them
+acn-conformance node http://127.0.0.1:8701 --admin-token accra-admin-token-0001 \
+    --peer http://127.0.0.1:8702 --peer-admin-token lagos-admin-token-0002
+# {"conformant":true,"specVersion":"0.1","checks":[...64 checks...]}
+```
+
+### Onboarding a business by hand
+
+Every step below is plain HTTP; the [HTTP endpoints](#http-endpoints) section
+has every request and response.
+
+```bash
+NODE=http://127.0.0.1:8701
+
+# 1. Node operator registers the organization; keep the returned token secret.
+curl -s -X POST $NODE/v1/registry/organizations \
+  -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' \
+  -d '{"organizationId":"org:company-a","displayName":"Company A","country":"GH",
+       "productCategories":["construction/roofing"]}'
+# {"organization":{...signed record...},"organizationToken":"acn_org_..."}
+
+# 2. The organization registers an agent with the capabilities it needs.
+curl -s -X POST $NODE/v1/registry/agents -H "Authorization: Bearer $ORG_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"agentId":"agent:company-a:procurement","organizationId":"org:company-a",
+       "displayName":"Procurement","capabilities":["procurement.rfq","procurement.accept",
+       "procurement.approve","procurement.order","procurement.goods.receive","payments.intent"]}'
+
+# 3. It registers the agent's public key (generated on its own machine).
+python -c "from acn_standard import generate_ed25519_keypair as g;import base64;p,q=g();\
+print(base64.urlsafe_b64encode(p).decode().rstrip('='), base64.urlsafe_b64encode(q).decode().rstrip('='))"
+curl -s -X POST "$NODE/v1/registry/agents/agent%3Acompany-a%3Aprocurement/credentials" \
+  -H "Authorization: Bearer $ORG_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"keyId":"key:company-a:2026-01","algorithm":"Ed25519","publicKey":"<public>",
+       "notBefore":"2026-12-01T00:00:00Z","expiresAt":"2027-12-01T00:00:00Z"}'
+
+# 4. Find a supplier anywhere in the federation, then request a connection.
+curl -s "$NODE/v1/directory/organizations?category=construction/roofing&scope=network"
+curl -s -X POST $NODE/v1/connections -H "Authorization: Bearer $ORG_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"buyer":"org:company-a","seller":"org:company-b",
+       "capabilities":["procurement.rfq","procurement.quotation"]}'
+# the supplier accepts on its own node: POST /v1/connections/{id}/decision {"decision":"accepted"}
+```
+
+From there the agent signs envelopes and submits them to `POST /v1/messages`
+on its own node, and pulls what it receives from `POST /v1/delivery/claims`
+(see [SDKs](#sdks)).
+
+### Embedding
+
+```python
+from acn_standard.node import Node, NodeConfig
+from acn_standard.node.http import serve
+
+node = Node(NodeConfig(node_id="node:test", url="http://127.0.0.1:8700",
+                       admin_token="x" * 32, key_file=None))
+serve(node).serve_forever()     # or drive node.submit(...), node.registry... directly
+```
+
+### How a cross-node message works
+
+```text
+buyer agent ──POST /v1/messages──► node:accra ──POST /v1/federation/messages──► node:lagos ──► supplier inbox
+                                   1 verify sender (own registry)               1 authenticate node:accra
+                                   2 resolve recipient from node:lagos          2 resolve sender from node:accra
+                                   3 authorize against the connection          3 verify signature, authorize
+                                   4 prepare on own ledger (nothing written)    4 commit on own ledger
+                                   6 commit only after lagos answers 200  ◄──── 5 200 {status, duplicate}
+```
+
+Both nodes run the same engine on the same envelopes, so they hold identical
+transaction state. If node:lagos is unreachable, node:accra answers `503` and
+commits nothing; the agent retries the identical envelope and it is applied
+exactly once. Details: [`federation.md`](specification/federation.md).
 
 ## Concepts
 
@@ -333,9 +451,9 @@ Each section lists who sends the document, when it is allowed, what
 `inReplyTo` must point at, the resulting state, every field, and a complete
 `document` example. Each example is the `document` member of the
 corresponding file in `py/src/acn_standard/conformance/valid/`; a test keeps
-them identical. The "ACN Cloud capability" row is the capability an agent
-must hold to send that type on an ACN Cloud network — capability names are
-not yet standardized.
+them identical. The "Capability" row is what the sending agent must hold, and
+what a partner connection must cover, for the document to be authorized
+([`connections-and-authorization.md`](specification/connections-and-authorization.md)).
 
 ### 1. `request_for_quote`
 
@@ -347,7 +465,7 @@ Ask a supplier to price one or more lines.
 | Allowed when | the `transactionId` is unused |
 | `inReplyTo` | — |
 | Result | opens the transaction: `rfq_open` |
-| ACN Cloud capability | `procurement.rfq` |
+| Capability | `procurement.rfq` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -394,7 +512,7 @@ Offer priced lines with a validity window. Also used for a revised quotation dur
 | Allowed when | `rfq_open`, `quoted` or `negotiating` |
 | `inReplyTo` | the RFQ; when `negotiating`, the latest counteroffer |
 | Result | `quoted`; becomes the active quotation |
-| ACN Cloud capability | `procurement.quotation` |
+| Capability | `procurement.quotation` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -440,7 +558,7 @@ Propose different prices or terms for the active quotation.
 | Allowed when | `quoted`, and fewer than the negotiation bound (default 20) counteroffers so far |
 | `inReplyTo` | the active quotation (also `quotationMessageId`) |
 | Result | `negotiating`; `negotiationRound` + 1 |
-| ACN Cloud capability | `procurement.counteroffer` |
+| Capability | `procurement.counteroffer` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -490,7 +608,7 @@ Select the active quotation.
 | Allowed when | `quoted`, at or before the quotation's `validUntil` |
 | `inReplyTo` | the active quotation (also `quotationMessageId`) |
 | Result | `quote_accepted` |
-| ACN Cloud capability | `procurement.accept` |
+| Capability | `procurement.accept` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -513,7 +631,7 @@ Record the buyer's internal approval decision for the spend.
 | Allowed when | `quote_accepted`; `approver` must equal the sender |
 | `inReplyTo` | the acceptance (also `acceptanceMessageId`) |
 | Result | `approved`, or terminal `approval_rejected` (`reason` required) |
-| ACN Cloud capability | `procurement.approve` |
+| Capability | `procurement.approve` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -547,7 +665,7 @@ The binding order, on the accepted quotation's terms.
 | Allowed when | `approved`; `quotationMessageId` = accepted quotation; lines within the RFQ |
 | `inReplyTo` | the approval evidence |
 | Result | `ordered` |
-| ACN Cloud capability | `procurement.order` |
+| Capability | `procurement.order` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -593,7 +711,7 @@ Supplier accepts or rejects the order.
 | Allowed when | `ordered`; same `orderNumber` |
 | `inReplyTo` | the purchase order (also `purchaseOrderMessageId`) |
 | Result | `order_acknowledged`, or terminal `order_rejected` |
-| ACN Cloud capability | `sales.order_acknowledge` |
+| Capability | `sales.order_acknowledge` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -623,7 +741,7 @@ Buyer ends a transaction before any order exists.
 | Allowed when | `rfq_open` through `approved` |
 | `inReplyTo` | the latest lifecycle message (also `againstMessageId`) |
 | Result | terminal `cancelled` |
-| ACN Cloud capability | `procurement.cancel` |
+| Capability | `procurement.cancel` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -650,7 +768,7 @@ Either party asks to cancel an order.
 | Allowed when | `ordered`, `order_acknowledged`, or `fulfilling` while only `processing` |
 | `inReplyTo` | the latest fulfillment status, else the acknowledgement, else the order |
 | Result | `order_cancellation_pending` |
-| ACN Cloud capability | `orders.cancel.request` |
+| Capability | `orders.cancel.request` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -679,7 +797,7 @@ The counterparty accepts or refuses the cancellation.
 | Allowed when | `order_cancellation_pending` |
 | `inReplyTo` | the request (also `cancellationRequestMessageId`) |
 | Result | terminal `order_cancelled`, or the exact prior status (`rejectionReason` required) |
-| ACN Cloud capability | `orders.cancel.respond` |
+| Capability | `orders.cancel.respond` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -709,7 +827,7 @@ Coarse progress: `processing` → `shipped` → `delivered`; never backwards.
 | Allowed when | `order_acknowledged` or `fulfilling` |
 | `inReplyTo` | the previous fulfillment status, else the acknowledgement |
 | Result | `fulfilling`, or `fulfilled` when `delivered` |
-| ACN Cloud capability | `sales.fulfillment` |
+| Capability | `sales.fulfillment` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -741,7 +859,7 @@ Declare exact quantities shipped in one consignment.
 | Allowed when | `order_acknowledged` or `partially_received`; cumulative shipped ≤ ordered + previously rejected |
 | `inReplyTo` | the latest goods receipt, else the acknowledgement |
 | Result | `shipment_in_transit` |
-| ACN Cloud capability | `logistics.shipment.notice` |
+| Capability | `logistics.shipment.notice` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -785,7 +903,7 @@ Buyer accepts or rejects every shipped quantity of the latest shipment.
 | Allowed when | `shipment_in_transit`; one receipt per shipment; accepted + rejected = shipped per line |
 | `inReplyTo` | the shipment notice (also `shipmentNoticeMessageId`) |
 | Result | `partially_received`, or `fulfilled` once accepted quantities equal the order |
-| ACN Cloud capability | `procurement.goods.receive` |
+| Capability | `procurement.goods.receive` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -829,7 +947,7 @@ Amount due for the delivered order. One per transaction in 0.1.
 | Allowed when | `fulfilled`; currency and `total` equal the order; `total = subtotal + tax` |
 | `inReplyTo` | the latest goods receipt, else the latest fulfillment status |
 | Result | `invoiced` |
-| ACN Cloud capability | `billing.invoice` |
+| Capability | `billing.invoice` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -864,7 +982,7 @@ Buyer requests payment orchestration. Records intent only — no money has moved
 | Allowed when | `invoiced` or `payment_pending`; `amount` = invoice total |
 | `inReplyTo` | the invoice (also `invoiceMessageId`) |
 | Result | `payment_pending` |
-| ACN Cloud capability | `payments.intent` |
+| Capability | `payments.intent` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -897,7 +1015,7 @@ Provider outcome: `authorized`, `captured` or `failed` (`failureReason` required
 | Allowed when | `payment_pending` or `payment_authorized`; an authorized payment cannot become `failed` |
 | `inReplyTo` | the latest payment intent (also `paymentIntentMessageId`) |
 | Result | `payment_authorized`, `payment_captured` or terminal `payment_failed` |
-| ACN Cloud capability | `payments.result` |
+| Capability | `payments.result` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -933,7 +1051,7 @@ Final settlement or reversal of a captured payment.
 | Allowed when | `payment_captured` or `settled`; amount = invoice total |
 | `inReplyTo` | the latest payment result (also `paymentResultMessageId`) |
 | Result | `settled`, or terminal `settlement_reversed` |
-| ACN Cloud capability | `payments.settlement` |
+| Capability | `payments.settlement` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -967,7 +1085,7 @@ Open a case against any lifecycle message without erasing commercial state.
 | Allowed when | a purchase order exists and no dispute is open |
 | `inReplyTo` | the challenged message (also `againstMessageId`) |
 | Result | `disputeStatus` = `open`; `status` unchanged |
-| ACN Cloud capability | `disputes.open` |
+| Capability | `disputes.open` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -1000,7 +1118,7 @@ Close the open dispute.
 | Allowed when | a dispute is open |
 | `inReplyTo` | the dispute (also `disputeMessageId`) |
 | Result | `disputeStatus` = `resolved` |
-| ACN Cloud capability | `disputes.resolve` |
+| Capability | `disputes.resolve` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -1033,7 +1151,7 @@ Supplier authorizes goods to be returned.
 | Allowed when | a buyer-opened dispute is open; lines ≤ ordered |
 | `inReplyTo` | the dispute (also `disputeMessageId`) |
 | Result | `returnStatus` = `authorized` |
-| ACN Cloud capability | `returns.authorize` |
+| Capability | `returns.authorize` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -1077,7 +1195,7 @@ Supplier confirms the returned goods arrived.
 | Allowed when | `returnStatus` = `authorized`; lines ≤ authorized |
 | `inReplyTo` | the authorization (also `authorizationMessageId`) |
 | Result | `returnStatus` = `received` |
-| ACN Cloud capability | `returns.receive` |
+| Capability | `returns.receive` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -1117,7 +1235,7 @@ Credit against the invoice for returned goods.
 | Allowed when | `returnStatus` = `received` and an invoice exists; total ≤ invoice |
 | `inReplyTo` | the return receipt (also `returnReceiptMessageId`, `invoiceMessageId`) |
 | Result | `returnStatus` = `credited` |
-| ACN Cloud capability | `billing.credit_note` |
+| Capability | `billing.credit_note` |
 
 | Field | Required | Format |
 |---|---|---|
@@ -1300,6 +1418,8 @@ result = ledger.submit(wire_envelope)    # SubmissionResult(transaction_id, mess
 | `InMemoryTransactionStore` | Reference store for tests and single-process nodes. Exposes `events` and `envelopes`. |
 | `StoreConflict` | Raised by a store on a lost race; the ledger turns it into a duplicate or a refusal. |
 | `payload_hash(wire_value)` | The SHA-256 an idempotency key is bound to. |
+| `TransactionLedger.prepare(wire)` / `.commit(prepared)` | `submit` split in two: every check and the state change, then the write. A federating node prepares, forwards to the recipient's node, and commits only once that node accepts. `PreparedSubmission.duplicate` is true for a retry, which has nothing to commit. |
+| `encode_transaction` / `decode_transaction` | Lossless JSON form of a transaction for persistent stores (decimals, datetimes and tuples are tagged). |
 
 The accepted event a store receives:
 
@@ -1400,24 +1520,51 @@ proof = delivery_proof(operation="delivery.claim", agent_id=..., key_id=...,
 
 ## HTTP endpoints
 
-The **normative** HTTP surface is the first three rows: discovery, native
-submission and the A2A binding. The delivery inbox is the form ACN Cloud
-implements and both SDKs use; it becomes normative in a later draft.
+Every endpoint below is normative except where marked *recommended*
+(registration is node administration; nodes should offer this interface so
+tools work everywhere, and the reference node implements it exactly). Path
+identifiers are percent-encoded: `agent:company-a:procurement` →
+`agent%3Acompany-a%3Aprocurement`.
 
-| Method and path | Purpose | Status |
-|---|---|---|
-| `GET /.well-known/acn` | Protocol discovery | Normative |
-| `POST /v1/messages` | Submit a native ACN envelope | Normative |
-| `POST /a2a/v1/message:send` | Submit an envelope inside an A2A 1.0 message | Normative |
-| `GET /.well-known/agent-card.json` | A2A Agent Card | Normative (A2A) |
-| `GET /.well-known/acn-jwks.json` | Key that signs the Agent Card | Normative when the card is signed |
-| `POST /v1/delivery/claims` | Lease inbound deliveries | ACN Cloud form |
-| `POST /v1/delivery/{deliveryId}/ack` | Complete a leased delivery | ACN Cloud form |
-| `POST /v1/delivery/{deliveryId}/reject` | Return a leased delivery for redelivery | ACN Cloud form |
+| Method and path | Auth | Purpose | Spec |
+|---|---|---|---|
+| `GET /health` | — | Liveness | — |
+| `GET /.well-known/acn` | — | Discovery: node id, keys, profiles, versions | [federation](specification/federation.md) |
+| `GET /.well-known/agent-card.json` | — | A2A Agent Card | [a2a](specification/a2a-binding.md) |
+| `GET /.well-known/acn-jwks.json` | — | Agent Card signing key, when the card is signed | [a2a](specification/a2a-binding.md) |
+| `POST /v1/messages` | signed envelope | Submit a document (sender must be homed on this node) | [participation](specification/participation-and-transports.md) |
+| `POST /a2a/v1/message:send` | signed envelope | Submit inside an A2A 1.0 message | [a2a](specification/a2a-binding.md) |
+| `POST /v1/registry/organizations` | node admin *(or open registration)* | Register an organization — *recommended* | [registry](specification/registry.md) |
+| `GET /v1/registry/organizations/{organizationId}` | — | Signed organization record | [registry](specification/registry.md) |
+| `POST /v1/registry/organizations/{organizationId}/profile` | organization | Update profile — *recommended* | [registry](specification/registry.md) |
+| `POST /v1/registry/organizations/{organizationId}/status` | node admin | Suspend or reactivate — *recommended* | [registry](specification/registry.md) |
+| `POST /v1/registry/organizations/{organizationId}/verification` | node admin | Set verification level — *recommended* | [registry](specification/registry.md) |
+| `POST /v1/registry/agents` | organization | Register an agent — *recommended* | [registry](specification/registry.md) |
+| `GET /v1/registry/agents/{agentId}` | — | Signed agent record with public keys | [registry](specification/registry.md) |
+| `POST /v1/registry/agents/{agentId}/credentials` | organization | Add a public key — *recommended* | [registry](specification/registry.md) |
+| `POST /v1/registry/agents/{agentId}/revoke` | organization | Revoke an agent — *recommended* | [registry](specification/registry.md) |
+| `POST /v1/registry/credentials/{keyId}/revoke` | organization | Revoke a key — *recommended* | [registry](specification/registry.md) |
+| `GET /v1/directory/agents` | — | Find agents | [directory](specification/directory.md) |
+| `GET /v1/directory/organizations` | — | Find organizations | [directory](specification/directory.md) |
+| `POST /v1/connections` | organization (buyer) | Request a connection | [connections](specification/connections-and-authorization.md) |
+| `GET /v1/connections` | organization | List the organization's connections | [connections](specification/connections-and-authorization.md) |
+| `POST /v1/connections/{connectionId}/decision` | organization (party) | Accept, reject or revoke | [connections](specification/connections-and-authorization.md) |
+| `POST /v1/delivery/claims` | agent proof | Lease inbound deliveries | [inbox](specification/delivery-inbox.md) |
+| `POST /v1/delivery/{deliveryId}/ack` | agent proof | Complete a delivery | [inbox](specification/delivery-inbox.md) |
+| `POST /v1/delivery/{deliveryId}/reject` | agent proof | Return a delivery to the queue | [inbox](specification/delivery-inbox.md) |
+| `POST /v1/transactions/{transactionId}/status` | agent proof | Read a transaction as a participant | [inbox](specification/delivery-inbox.md) |
+| `POST /v1/federation/messages` | node proof | A peer forwards a message | [federation](specification/federation.md) |
+| `POST /v1/federation/connections` | node proof | A peer forwards a new connection | [federation](specification/federation.md) |
+| `POST /v1/federation/connections/{connectionId}/decision` | node proof | A peer forwards a connection decision | [federation](specification/federation.md) |
 
-ACN Cloud also serves registration, directory, marketplace, partner,
-finance and operator endpoints. Those belong to that service, not to this
-standard, and are documented there.
+**Auth kinds.** *Node admin*: `Authorization: Bearer <ACN_NODE_ADMIN_TOKEN>`.
+*Organization*: `Authorization: Bearer <organizationToken>` from registration.
+*Agent proof*: a `proof` object in the body ([Agent operation proofs](#agent-operation-proofs)).
+*Node proof*: the `ACN-Node-Proof` header ([Federation](#federation-endpoints)).
+*Signed envelope*: the envelope's own `signature`.
+
+ACN Cloud serves additional marketplace, finance and operator endpoints.
+Those belong to that service, not to this standard.
 
 ### Headers
 
@@ -1438,13 +1585,19 @@ inside a signed envelope. When both are present they must agree.
 ```json
 {
   "network": "Agent Commerce Network",
+  "nodeId": "node:accra-1",
+  "nodeUrl": "https://acn.accra.example",
+  "nodeKeys": [{"keyId": "key:node:accra-1", "algorithm": "Ed25519", "publicKey": "<base64url>"}],
   "supportedVersions": ["0.1"],
   "defaultVersion": "0.1",
-  "transports": ["direct-http", "managed-http", "a2a-artifact", "webhook"],
+  "profiles": ["document", "transaction-execution", "registry", "directory", "connections", "inbox", "federation"],
+  "transports": ["direct-http", "a2a-artifact"],
   "securityProfiles": ["Ed25519"],
   "messageEndpoint": "/v1/messages",
   "documentTypes": ["request_for_quote", "quotation", "...all 22..."],
-  "maxCounteroffers": 20
+  "maxCounteroffers": 20,
+  "registration": {"open": false},
+  "federation": {"peers": [{"nodeId": "node:lagos-1", "url": "https://acn.lagos.example"}]}
 }
 ```
 
@@ -1453,8 +1606,9 @@ is informational; a receiver still validates every envelope.
 
 ### `POST /v1/messages`
 
-Request body: one envelope (signed, on a network that requires the signed
-profile).
+Request body: one signed envelope. The sender must be homed on this node;
+when the recipient is homed on a peer, the node forwards it and answers with
+the outcome from both sides.
 
 ```http
 POST /v1/messages
@@ -1476,13 +1630,14 @@ Response `200`:
 | Status | Meaning |
 |---|---|
 | `200` | Accepted, or an identical retry (`duplicate: true`) |
-| `401` | Signature, key or proof invalid |
-| `403` | Sender lacks the capability, organizations not authorized to trade, admission or compliance refused |
+| `401` | Signature invalid; key unknown, revoked or expired; sender or its organization inactive |
+| `403` | Sender not homed on this node, sender lacks the capability, no connection covers the document, recipient inactive, or local policy refused |
 | `409` | Well formed but illegal in the transaction's state, or idempotency key reused with a different envelope |
 | `413` | Body exceeds the size limit |
-| `422` | Envelope or document invalid |
+| `422` | Envelope or document invalid, or the recipient is not registered anywhere in the federation |
 | `426` | Unsupported `ACN-Version` |
 | `429` | Rate limited; honour `Retry-After` |
+| `503` | The recipient's node could not be reached, or the transaction is busy. Nothing was committed; resend the identical envelope |
 
 Retry `429`, `502`, `503` and `504` with backoff, resending the identical
 envelope. Never retry a `409` or `422` unchanged.
@@ -1548,9 +1703,123 @@ extension as required, and input/output modes `application/vnd.acn+json` /
            "kid": "card-key-1", "x": "<base64url public key>"}]}
 ```
 
-### Delivery inbox (ACN Cloud form)
+### Registry
 
-An agent receives documents by pulling them; it needs no public endpoint.
+`POST /v1/registry/organizations` (node admin)
+
+```json
+{"organizationId": "org:company-a", "displayName": "Company A", "country": "GH",
+ "description": "Roofing distributor", "productCategories": ["construction/roofing"]}
+```
+
+`201`:
+
+```json
+{
+  "organization": {
+    "organizationId": "org:company-a",
+    "displayName": "Company A",
+    "status": "active",
+    "homeNode": "node:accra-1",
+    "productCategories": ["construction/roofing"],
+    "verification": {"level": "none"},
+    "country": "GH",
+    "description": "Roofing distributor",
+    "validUntil": "2026-12-08T10:01:00Z",
+    "nodeProof": {"nodeId": "node:accra-1", "keyId": "key:node:accra-1",
+                  "createdAt": "2026-12-08T10:00:00Z", "signature": "<base64url>"}
+  },
+  "organizationToken": "acn_org_<secret, shown once>"
+}
+```
+
+`POST /v1/registry/agents` (organization) —
+`{"agentId", "organizationId", "displayName", "capabilities": [...]}` → `201` agent record.
+
+`POST /v1/registry/agents/{agentId}/credentials` (organization) —
+`{"keyId", "algorithm": "Ed25519", "publicKey": "<base64url raw 32 bytes>", "notBefore", "expiresAt"}`
+→ `201` agent record.
+
+`GET /v1/registry/agents/{agentId}` →
+
+```json
+{
+  "agentId": "agent:company-a:procurement",
+  "organizationId": "org:company-a",
+  "organizationStatus": "active",
+  "displayName": "Procurement",
+  "capabilities": ["procurement.accept", "procurement.rfq"],
+  "status": "active",
+  "homeNode": "node:accra-1",
+  "credentials": [{"keyId": "key:company-a:2026-01", "algorithm": "Ed25519",
+                   "publicKey": "<base64url>", "notBefore": "2026-12-01T00:00:00Z",
+                   "expiresAt": "2027-12-01T00:00:00Z", "status": "active"}],
+  "validUntil": "2026-12-08T10:01:00Z",
+  "nodeProof": {"nodeId": "node:accra-1", "...": "..."}
+}
+```
+
+`status` → `{"status": "active" | "suspended"}`; `verification` →
+`{"level": "none" | "self-declared" | "node-verified"}`; `profile` → any of
+`displayName`, `country`, `description`, `productCategories`; the two
+`revoke` calls take an empty body. All return the updated signed record.
+
+Verify any record yourself:
+
+```python
+from acn_standard.node.identity import verify_record, unb64url
+keys = {k["keyId"]: unb64url(k["publicKey"]) for k in discovery["nodeKeys"]}
+verify_record(record, discovery["nodeId"], keys)      # raises if forged, altered or expired
+```
+
+### Directory
+
+`GET /v1/directory/agents?capability=procurement.quotation&organizationId=&q=&scope=network`
+→ `{"agents": [signed agent records], "nodes": ["node:accra-1", "node:lagos-1"], "unreachableNodes": []}`
+
+`GET /v1/directory/organizations?category=construction/roofing&country=GH&q=&scope=local`
+→ `{"organizations": [signed organization records], "nodes": [...], "unreachableNodes": [...]}`
+
+`scope=local` (default) lists records homed on the node; `scope=network`
+also asks every peer and merges records whose signatures verify. Only active
+agents and organizations are listed. No ranking is applied.
+
+### Connections
+
+`POST /v1/connections` (buyer's organization token)
+
+```json
+{"buyer": "org:company-a", "seller": "org:company-b",
+ "capabilities": ["procurement.rfq", "procurement.quotation", "procurement.accept"],
+ "productCategories": ["construction/roofing"], "expiresInDays": 14}
+```
+
+`201`:
+
+```json
+{"connectionId": "connection:9f3c...", "buyer": "org:company-a", "seller": "org:company-b",
+ "buyerNode": "node:accra-1", "sellerNode": "node:lagos-1",
+ "capabilities": ["procurement.accept", "procurement.quotation", "procurement.rfq"],
+ "productCategories": ["construction/roofing"], "status": "pending",
+ "createdAt": "2026-12-08T10:00:00Z", "expiresAt": "2026-12-22T10:00:00Z"}
+```
+
+`POST /v1/connections/{connectionId}/decision` —
+`{"decision": "accepted" | "rejected" | "revoked", "reason": "optional"}` → `200`
+connection with `status`, `decidedBy`, `updatedAt`. Only the seller accepts
+or rejects a pending request; either party revokes.
+
+`GET /v1/connections` → `{"connections": [...]}`, newest first.
+
+A document is authorized when the sender holds the capability for its type
+and an accepted connection between the two organizations covers that
+capability (and the declared product categories, if both list any). Same
+organization needs no connection.
+
+### Delivery inbox
+
+An agent pulls what it receives from its own home node; it needs no public
+endpoint.
 
 `POST /v1/delivery/claims`
 
@@ -1561,27 +1830,60 @@ An agent receives documents by pulling them; it needs no public endpoint.
 ```json
 {
   "deliveries": [{
-    "deliveryId": "dlv_01J...",
+    "deliveryId": "dlv_5f9449b1d61543a398979287865312af",
     "messageId": "msg_quote00001",
     "transactionId": "txn_purchase0001",
-    "leaseId": "lease_01J...",
-    "leaseUntil": "2026-08-15T10:32:00Z",
+    "leaseId": "lease_0c9a4e1b2d3f4a5b6c7d8e9f0a1b2c3d",
+    "leaseUntil": "2026-12-08T10:01:00Z",
     "attempt": 1,
     "envelope": {"...": "the signed envelope"}
   }]
 }
 ```
 
-`POST /v1/delivery/{deliveryId}/ack` — `{"proof": {...}, "leaseId": "lease_01J..."}` →
+`POST /v1/delivery/{deliveryId}/ack` — `{"proof": {...}, "leaseId": "lease_..."}` →
 `{"deliveryId": "...", "status": "acknowledged", "duplicate": false}`.
-Acknowledging again returns `duplicate: true`. An expired or mismatched lease
-is refused with `409`.
 
-`POST /v1/delivery/{deliveryId}/reject` — `{"proof": {...}, "reason": "...", "leaseId": "..."}`
-returns the delivery to the queue.
+`POST /v1/delivery/{deliveryId}/reject` — `{"proof": {...}, "leaseId": "...", "reason": "ERP offline"}`
+→ `{"deliveryId": "...", "status": "pending"}`.
 
-A delivery whose lease expires is offered again, so an agent that crashes
-mid-work loses nothing. Process each envelope idempotently by `messageId`.
+`limit` 1–100, `leaseSeconds` 1–300. An expired lease puts the delivery back
+in the queue with `attempt` incremented, so delivery is at-least-once:
+process by `messageId`. A missing, expired or foreign lease is `409`.
+
+### Transaction status
+
+`POST /v1/transactions/{transactionId}/status` — `{"proof": {...}}` signed for
+`transaction.read:<transactionId>`, buyer or supplier only:
+
+```json
+{"transactionId": "txn_purchase0001", "buyer": "agent:company-a:procurement",
+ "supplier": "agent:company-b:sales", "currency": "GHS", "status": "settled",
+ "negotiationRound": 0, "fulfillmentStatus": "delivered", "paymentStatus": "captured",
+ "settlementStatus": "settled", "disputeStatus": null, "returnStatus": null,
+ "messageIds": ["msg_rfq000001", "msg_quote00001", "..."]}
+```
+
+In a federated transaction both home nodes return the same answer.
+
+### Federation endpoints
+
+Sent only by peer nodes, each request carrying `ACN-Node-Proof`: unpadded
+base64url of `{"nodeId", "keyId", "timestamp", "nonce", "signature"}`, where
+the signature covers
+
+```text
+acn-node-proof-v1\n<METHOD>\n<path-and-query>\n<nodeId>\n<timestamp>\n<nonce>\n<hex SHA-256 of body>
+```
+
+| Endpoint | Body | Receiver checks |
+|---|---|---|
+| `POST /v1/federation/messages` | the signed envelope, unchanged | proof; sender homed on the forwarding node; signature against the sender's record from that node; recipient homed here; authorization against its own copy of the connection |
+| `POST /v1/federation/connections` | the pending connection record | proof; seller homed here; `buyerNode` is the forwarding node |
+| `POST /v1/federation/connections/{connectionId}/decision` | `{"decision", "decidedBy", "reason"?}` | proof; forwarding node is the home of `decidedBy`; connection rules |
+
+All three are idempotent. Unknown peer, bad signature, stale timestamp or a
+reused nonce is `401`.
 
 ## Errors
 
@@ -1719,10 +2021,14 @@ Not yet on npm: `cd npm && npm ci && npm run build`.
 The TypeScript SDK does not yet include the validator or the transaction
 engine; validate server-side or with the Python package.
 
-## Command-line tool
+## Command-line tools
 
-Installed with the Python package as `acn-conformance`. Every command prints
-one JSON object and exits `0` when conformant, `1` otherwise.
+Both are installed with the Python package.
+
+### `acn-conformance`
+
+Every command prints one JSON object and exits `0` when conformant, `1`
+otherwise.
 
 | Command | Does |
 |---|---|
@@ -1731,21 +2037,28 @@ one JSON object and exits `0` when conformant, `1` otherwise.
 | `acn-conformance verify FILE --public-key KEY` | Validate and verify the signature (`KEY`: base64url raw Ed25519 public key). |
 | `acn-conformance suite DIRECTORY` | Validate every `*.json` envelope in a directory. |
 | `acn-conformance sequences [DIRECTORY]` | Run sequence scenarios against the reference engine (default: the bundled set). |
+| `acn-conformance node URL --admin-token T [--peer URL --peer-admin-token T]` | Live run against a node, or a federated pair ([`node-conformance.md`](specification/node-conformance.md)). |
 
 ```bash
-$ acn-conformance sequences
-{"conformant":true,"specVersion":"0.1","results":[{"id":"invalid-01-quotation-without-rfq","passed":true,"failures":[]}, ...]}
+$ acn-conformance node https://a.example --admin-token "$A" --peer https://b.example --peer-admin-token "$B"
+{"conformant":true,"specVersion":"0.1","checks":[{"name":"node: GET /.well-known/acn answers","passed":true,"detail":""}, ...]}
 ```
 
-`python py/tools/live_conformance.py https://node.example [--public-key KEY]`
-probes a running node's `/health`, `/.well-known/acn`, Agent Card (and its
-signature) and version negotiation.
+`python py/tools/live_conformance.py URL [--public-key KEY]` is a lighter
+probe of discovery, the Agent Card and version negotiation that needs no
+admin token.
+
+### `acn-node`
+
+Runs a reference node, configured entirely by `ACN_NODE_*` environment
+variables (next section). `acn-node --print-config` prints the effective
+configuration with secrets redacted.
 
 ## Configuration and environment variables
 
-**The library, SDKs and CLI read no environment variables.** Everything is
-passed explicitly — keys, base URLs, time, storage, policy — so a portable
-agent never picks up a deployment's settings by accident.
+**The library, SDKs and `acn-conformance` read no environment variables.**
+Everything is passed explicitly, so a portable agent never picks up a
+deployment's settings by accident.
 
 | Where | Setting | How it is supplied |
 |---|---|---|
@@ -1755,7 +2068,27 @@ agent never picks up a deployment's settings by accident.
 | Ledger | store, governance hook | `TransactionLedger(store, governance)` |
 | Negotiation bound | `MAX_COUNTEROFFERS` | Subclass `CommerceTransaction` |
 
-Variables used only by this repository's CI:
+### `acn-node` environment variables
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ACN_NODE_ID` | *required* | This node's id, `node:<lowercase id>`, e.g. `node:accra-1`. Never change it once peers know it. |
+| `ACN_NODE_ADMIN_TOKEN` | *required unless open registration* | Bearer token for registration and node administration; at least 16 characters. |
+| `ACN_NODE_OPEN_REGISTRATION` | `false` | `true` lets anyone register an organization without the admin token. |
+| `ACN_NODE_HOST` | `127.0.0.1` | Interface to listen on. Use `0.0.0.0` behind a proxy or in a container. |
+| `ACN_NODE_PORT` | `8700` | Port to listen on. |
+| `ACN_NODE_URL` | `http://<host>:<port>` | Public base URL, published in discovery and the Agent Card. Set it to the HTTPS URL peers use. |
+| `ACN_NODE_KEY_FILE` | `acn-node.key` | Node signing key (unpadded base64url raw Ed25519), created with mode `0600` on first start. Back it up: losing it changes the node's identity. Empty: in-memory key. |
+| `ACN_NODE_DATABASE` | *(empty: in memory)* | SQLite file for registry, connections, deliveries and transactions. |
+| `ACN_NODE_PEERS` | *(empty)* | Comma-separated peer base URLs, each optionally `#<base64url public key>` to pin it. Plain `http` only for loopback addresses. |
+| `ACN_NODE_CLOCK_SKEW_SECONDS` | `300` | Allowed skew for envelope signatures, agent proofs and node proofs. |
+| `ACN_NODE_RECORD_TTL_SECONDS` | `60` | `validUntil` on records this node signs; bounds how long a revocation takes to reach peers. |
+| `ACN_NODE_FEDERATION_TIMEOUT_SECONDS` | `10` | Timeout for requests to peers. |
+| `ACN_NODE_LOCK_TIMEOUT_SECONDS` | `5` | How long a submission waits for its transaction's lock before answering `503`. Keep it below the federation timeout. |
+| `ACN_NODE_LEASE_SECONDS` | `60` | Default delivery lease when a claim does not set `leaseSeconds`. |
+| `ACN_NODE_MAX_BODY_BYTES` | `1048576` | Largest request body accepted (`413` above it). |
+
+### CI variables
 
 | Name | Workflow | Purpose |
 |---|---|---|
@@ -1763,25 +2096,25 @@ Variables used only by this repository's CI:
 | `NPM_TOKEN` (secret) | `npm-ci.yml` | npm publish token, exposed as `NODE_AUTH_TOKEN` |
 | `pypi-release` (environment) | `python-ci.yml` | PyPI Trusted Publishing; no token is stored |
 
-A server built on this package — ACN Cloud, or your own node — has its own
-configuration. ACN Cloud's environment variables are documented in that
-service, not here.
+ACN Cloud has its own configuration, documented in that service.
 
 ## Conformance
 
-| Profile | Corpus | An implementation must |
+| Profile | Corpus or run | An implementation must |
 |---|---|---|
 | Document | `conformance/valid/*.json` (26) | accept every file |
 | Document | `conformance/invalid/*.json` (6) | reject every file |
 | Transaction execution | `conformance/sequences/*.json` (36) | produce every expected outcome and state |
+| Registry, directory, connections, inbox | `acn-conformance node URL` | pass every check against one node |
+| Federation | `acn-conformance node A --peer B` | pass paired with an independent node, in both orders |
 | Signed profile | — | sign and verify per the security profile |
 
-Corpus paths are relative to `py/src/acn_standard/`, and the same files are
-in the release archive. A feature becomes stable only when two independent
-implementations pass its conformance scenarios
-([GOVERNANCE.md](GOVERNANCE.md)).
+Corpus paths are relative to `py/src/acn_standard/`; the same files are in
+the release archive. A profile becomes stable only when two independent
+implementations pass it ([GOVERNANCE.md](GOVERNANCE.md)). To test a new
+implementation against a known-good one, pair it with the reference node.
 
-Running the suite against an implementation in another language:
+Running the offline suites in another language:
 
 ```text
 for each file in conformance/valid:    submit for validation → must accept
@@ -1797,43 +2130,48 @@ for each scenario in conformance/sequences:
 ## Repository layout
 
 ```text
-specification/                 normative prose
-  overview.md                  scope, conformance profiles, what is not yet defined
-  procurement-lifecycle.md     commercial rules per document type
-  transaction-execution.md     state machine, transitions, idempotency, scenarios
-  security-profile.md          Ed25519 signatures and agent proofs
-  versioning-and-errors.md     discovery, ACN-Version, problem documents
-  participation-and-transports.md
-  a2a-binding.md
-  network-extension.md
+specification/                      normative prose
+  overview.md                       scope, profiles, conformance
+  procurement-lifecycle.md          commercial rules per document type
+  transaction-execution.md          state machine, transitions, idempotency, scenarios
+  security-profile.md               Ed25519 signatures and agent proofs
+  registry.md                       records, signed records, resolution, registration
+  directory.md                      finding agents and organizations
+  connections-and-authorization.md  capabilities, connections, the authorization rule
+  delivery-inbox.md                 claim/lease/ack/reject, transaction reads
+  federation.md                     node identity, peering, node proofs, forwarding
+  node-conformance.md               the live conformance run
+  versioning-and-errors.md, participation-and-transports.md, a2a-binding.md, network-extension.md
 py/
   src/acn_standard/
-    models.py                  CommerceEnvelope
-    validation.py              per-document validator
-    lifecycle.py               transaction state machine
-    ledger.py                  idempotent submission path and store protocol
-    scenarios.py               sequence scenario runner
-    security.py                canonical form, signing, verification, proofs
-    a2a.py                     A2A 1.0 binding
-    extensions.py              acn.network
-    sdk.py                     AcnClient and helpers
-    cli.py                     acn-conformance
-    schemas/                   JSON Schemas (wire-shape source of truth)
+    models.py, validation.py        envelope model and per-document validator
+    lifecycle.py, ledger.py         transaction state machine; idempotent submission, stores
+    scenarios.py                    sequence scenario runner
+    capabilities.py                 capability per document type
+    security.py, a2a.py, extensions.py, sdk.py
+    harness.py                      live node conformance
+    cli.py                          acn-conformance
+    node/                           reference node (acn-node)
+      node.py                       composition: submit, forward, receive, connections, directory
+      registry.py                   organizations, agents, credentials, proofs
+      connections.py                connections and the authorization rule
+      inbox.py                      deliveries and leases
+      federation.py                 peers, node proofs, remote resolution, binding
+      identity.py                   node key, signed records, node proof format
+      store.py                      memory and SQLite stores
+      http.py, __main__.py          stdlib HTTP binding and entry point
+    schemas/                        JSON Schemas (wire-shape source of truth)
     conformance/valid|invalid|sequences/
-  tests/
-  tools/
-    build_sequences.py         generate conformance/sequences
-    build_release.py           checksummed specification archive
-    generate_sbom.py           CycloneDX SBOM
-    live_conformance.py        probe a running node
-npm/                           TypeScript SDK
+  tests/                            includes test_node.py: federation attacks, outages, restarts
+  tools/                            build_sequences.py, build_release.py, generate_sbom.py, live_conformance.py
+npm/                                TypeScript SDK
 ```
 
 ## Development and release
 
 ```bash
 pip install -e '.[test]' black
-python -m unittest discover -s py/tests -v     # what CI runs
+python -m unittest discover -s py/tests -v     # what CI runs (starts real nodes on localhost)
 black --check py/src py/tests py/tools
 python py/tools/build_sequences.py --check
 
@@ -1850,13 +2188,15 @@ from `acn_standard.__version__`.
 
 ## Roadmap
 
-| Phase | Work |
+| | Work |
 |---|---|
 | ✅ Done | Document contract, signing profile, A2A binding, transaction engine, idempotent ledger, sequence conformance |
-| Next | Normative registry and key-resolution interface; discovery and capability lookup; partner connection and authorization rules; delivery inbox; a runnable open reference node |
-| Then | Node-to-node communication so independently operated networks interoperate; cross-node identity resolution |
-| Then | Live conformance harness that drives any node through registration, discovery, identity verification, message exchange and a complete transaction |
-| Before 1.0 | Two independent implementations passing every profile; governance review |
+| ✅ Done | Registry and key resolution, directory, capabilities and connections, delivery inbox, reference node with SQLite |
+| ✅ Done | Federation between independently operated nodes; live conformance harness across two nodes |
+| Next | ACN Cloud adopts the registry, directory, connections and federation endpoints, so it peers with self-hosted nodes as one node among many |
+| Next | Validator and transaction engine in the TypeScript SDK; npm release |
+| Next | Independent implementations and real-world pilot nodes; interoperability reports |
+| Before 1.0 | Two independent implementations passing every profile; external governance review; federation-wide identifier namespaces |
 
 ## Governance, security and license
 

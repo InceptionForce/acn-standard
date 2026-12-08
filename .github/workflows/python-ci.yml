@@ -58,6 +58,7 @@ jobs:
           acn-conformance suite py/src/acn_standard/conformance/valid
           acn-conformance validate py/src/acn_standard/conformance/valid/request-for-quote.json
           acn-conformance sequences
+          ACN_NODE_ID=node:ci ACN_NODE_ADMIN_TOKEN=ci-admin-token-0001 acn-node --print-config
 
   package:
     runs-on: ubuntu-latest

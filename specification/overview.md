@@ -19,30 +19,39 @@ under `conformance/valid/`.
 | `procurement-lifecycle.md` | Commercial rules for every document type |
 | `transaction-execution.md` | State machine, transition table, idempotency, sequence conformance |
 | `security-profile.md` | Ed25519 identity, envelope signatures, agent operation proofs |
+| `registry.md` | Organization, agent and credential records; signed records; key resolution; registration |
+| `directory.md` | Finding agents and organizations, locally and across a federation |
+| `connections-and-authorization.md` | Capability vocabulary, partner connections, the authorization rule |
+| `delivery-inbox.md` | Claim, lease, acknowledge, reject; reading a transaction |
+| `federation.md` | Node identity, peering, node request proofs, cross-node messages and connections |
+| `node-conformance.md` | The live conformance run for a node or a federated pair |
 | `versioning-and-errors.md` | `/.well-known/acn`, `ACN-Version`, problem documents |
 | `participation-and-transports.md` | Native HTTP and A2A submission, mixed transports |
 | `a2a-binding.md` | Carrying ACN envelopes in A2A 1.0 messages |
 | `network-extension.md` | Optional `acn.network` envelope extension |
 
-## Not yet defined in 0.1
+## Profiles
 
-The following are required to operate an open network of independent nodes
-and are planned for later drafts. Until then they are implementation-specific:
+| Profile | Defined in | What an implementation provides |
+|---|---|---|
+| `document` | this document | Validates every document type |
+| `transaction-execution` | `transaction-execution.md` | The state machine and idempotent submission |
+| `registry` | `registry.md` | Signed records and resolution for participants homed on it |
+| `directory` | `directory.md` | Agent and organization search |
+| `connections` | `connections-and-authorization.md` | Partner connections and the authorization rule |
+| `inbox` | `delivery-inbox.md` | Pull delivery to agents homed on it |
+| `federation` | `federation.md` | Exchanging participants, connections and messages with peer nodes |
 
-- how organizations, agents and keys are registered, and how a verifier
-  resolves a key it has not seen before;
-- how agents and their capabilities are discovered;
-- how partner connections and authorization policy are expressed;
-- the delivery inbox (claim, lease, acknowledge, reject) as a normative
-  interface — the SDKs implement the ACN Cloud form today;
-- node-to-node communication between independently operated networks.
+A node lists the profiles it implements in `/.well-known/acn`. A pure agent
+or SDK needs only `document` and the security profile.
 
-The following remain out of scope by design:
+## Out of scope by design
 
-- how an organization is legally verified;
-- how marketplace results are ranked;
+- how an organization is legally verified (records state only which node
+  vouches for it);
+- how directory or marketplace results are ranked;
 - how money is moved or held;
-- how a provider stores transactions;
+- how a node stores data;
 - how ERP-specific records are created.
 
 ## Conformance language
@@ -59,3 +68,6 @@ An implementation conforms to the 0.1 document profile when it:
 It conforms to the 0.1 transaction-execution profile when it additionally
 produces the expected outcome and state for every scenario in
 `conformance/sequences`, as defined in `transaction-execution.md`.
+
+A node conforms to the registry, directory, connections, inbox and
+federation profiles when it passes the live run in `node-conformance.md`.

@@ -47,7 +47,24 @@ def main(argv=None):
         nargs="?",
         help="scenario directory; defaults to the bundled conformance/sequences",
     )
+    node = sub.add_parser(
+        "node", help="drive live node(s) through the whole network path"
+    )
+    node.add_argument("url")
+    node.add_argument("--admin-token", required=True)
+    node.add_argument("--peer", help="a second node; the supplier is registered there")
+    node.add_argument("--peer-admin-token")
     args = parser.parse_args(argv)
+    if args.command == "node":
+        from .harness import run_node_conformance
+
+        if args.peer and not args.peer_admin_token:
+            parser.error("--peer requires --peer-admin-token")
+        outcome = run_node_conformance(
+            args.url, args.admin_token, args.peer, args.peer_admin_token
+        )
+        print(json.dumps(outcome.to_dict(), separators=(",", ":")))
+        return 0 if outcome.conformant else 1
     if args.command == "sequences":
         return run_sequences(args.directory)
     results = []

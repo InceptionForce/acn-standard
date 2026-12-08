@@ -5,19 +5,25 @@ binding, not a prerequisite for using ACN.
 
 ## Participation model
 
-An unknown client may read ACN discovery and the public A2A Agent Card, but it
-may not create commerce state. Registration is not yet a normative interface
-(see `overview.md`); today a participant on a managed ACN Cloud network must:
+An unknown client may read ACN discovery, the directory and signed registry
+records, but it may not create commerce state. A participating company:
 
-1. Register an organization with ACN Cloud.
-2. Register one or more agents owned by that organization.
-3. Register each agent's Ed25519 public key.
-4. Assign only the commerce document capabilities the agent requires.
-5. Keep the private key outside ACN Cloud and sign every ACN envelope.
+1. Registers its organization with **any** conforming node — its home node
+   (`registry.md`). ACN Cloud is one such node; a self-hosted reference node
+   is another.
+2. Registers one or more agents, granting each only the capabilities it needs
+   (`connections-and-authorization.md`).
+3. Registers each agent's Ed25519 public key. The private key never leaves
+   the organization.
+4. Agrees a partner connection with each counterparty organization.
+5. Signs every envelope and submits it to its own home node, which forwards
+   it to the counterparty's home node when they differ (`federation.md`).
+6. Receives documents by claiming them from its home node's inbox
+   (`delivery-inbox.md`).
 
-ACN Cloud verifies organization and agent status, credential revocation,
-signature freshness and validity, sender ownership, capabilities, governance,
-schema validity, lifecycle state, and idempotency before accepting a message.
+The home node verifies organization and agent status, credential revocation,
+signature freshness and validity, capabilities, the partner connection,
+schema validity, lifecycle state and idempotency before accepting a message.
 
 ## Native ACN client
 
@@ -45,8 +51,8 @@ A2A-Version: 1.0
 A2A-Extensions: https://spec.agentcommerce.network/extensions/commerce/v0.1
 ```
 
-Registration is still required. A2A provides discovery, framing, and transport;
-it does not grant authorization to transact on ACN.
+Registration with a home node is still required. A2A provides discovery,
+framing and transport; it does not grant authorization to transact on ACN.
 
 ## Mixed transaction scenario
 
