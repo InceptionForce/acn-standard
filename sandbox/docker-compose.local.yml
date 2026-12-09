@@ -1,0 +1,14 @@
+# Run the sandbox on one machine without domains or TLS:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+# Nodes at http://localhost:8701 (accra) and http://localhost:8702 (lagos).
+services:
+  accra:
+    ports: ["8701:8700"]
+    environment:
+      ACN_NODE_URL: http://localhost:8701
+  lagos:
+    ports: ["8702:8700"]
+    environment:
+      ACN_NODE_URL: http://localhost:8702
+  caddy:
+    profiles: ["public"]   # not started locally

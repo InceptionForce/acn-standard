@@ -37,6 +37,8 @@ call: `acn-node` (`ACN_NODE_*`, below) and the agent toolkit / `acn-mcp`
 | `ACN_NODE_LOCK_TIMEOUT_SECONDS` | `5` | How long a submission waits for its transaction's lock before answering `503`. Keep it below the federation timeout. |
 | `ACN_NODE_LEASE_SECONDS` | `60` | Default delivery lease when a claim does not set `leaseSeconds`. |
 | `ACN_NODE_MAX_BODY_BYTES` | `1048576` | Largest request body accepted (`413` above it). |
+| `ACN_NODE_MAX_ORGANIZATIONS` | *(no limit)* | Refuse new organizations (`403`) once this many are registered. For a node with open registration, such as the [sandbox](../getting-started/sandbox.md). |
+| `ACN_NODE_ALLOW_INSECURE_PEERS` | `false` | Accept plain-`http` peers on any host. **Only** for nodes on one private network, such as containers on one Docker network; never across the internet. |
 
 ## Agent toolkit and `acn-mcp` environment variables
 
@@ -52,6 +54,7 @@ an `AgentConfig` directly reads none of them.
 | `ACN_PRIVATE_KEY` | | The same key inline, for platforms that only offer environment secrets. |
 | `ACN_JOURNAL` | `~/.acn/<agent>.db` | SQLite journal of every document sent and received. Keep it: it is how the agent knows its transactions. `:memory:` for throwaway runs. |
 | `ACN_MAX_ORDER_TOTAL` | *(no limit)* | Refuse `purchase_order` totals and `payment_intent` amounts above this. |
+| `ACN_ALLOW_INSECURE_HTTP` | `false` | Allow a plain-`http` node URL other than `localhost` — only for an agent on the same private network as its node. |
 
 ## CI variables
 

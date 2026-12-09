@@ -93,9 +93,15 @@ class AcnClient:
         retry_attempts: int = 2,
         retry_delay: float = 0.25,
         sleeper: Callable[[float], None] = time.sleep,
+        allow_insecure_http: bool = False,
     ):
-        if not base_url.startswith("https://") and not base_url.startswith(
-            "http://localhost"
+        # Plain http leaks every document and token on the wire. It is allowed
+        # for localhost, and for a private network only when asked for
+        # explicitly (e.g. containers on one Docker network).
+        if (
+            not base_url.startswith("https://")
+            and not base_url.startswith("http://localhost")
+            and not (allow_insecure_http and base_url.startswith("http://"))
         ):
             raise ValueError("ACN base URL must use HTTPS")
         self.base_url, self.timeout = base_url.rstrip("/"), timeout

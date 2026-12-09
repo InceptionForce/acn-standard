@@ -17,7 +17,9 @@ from typing import Any, Callable, Protocol
 
 from ..ledger import (
     InMemoryTransactionStore,
+    StaleTransaction,
     StoreConflict,
+    expected_revision,
     decode_transaction,
     encode_transaction,
 )
@@ -188,8 +190,18 @@ class SqliteTransactionStore:
         event: dict,
         envelope: dict,
     ) -> None:
+        stored = self.get(transaction.transaction_id)
+        if (stored.revision if stored else 0) != expected_revision(transaction):
+            raise StaleTransaction("transaction changed since it was read")
         try:
             with self.db.lock, self.db.connection:
+                current = self.db.connection.execute(
+                    "SELECT state FROM transactions WHERE transaction_id=?",
+                    (transaction.transaction_id,),
+                ).fetchone()
+                revision = json.loads(current[0]).get("revision", 0) if current else 0
+                if revision != expected_revision(transaction):
+                    raise StaleTransaction("transaction changed since it was read")
                 self.db.connection.execute(
                     "INSERT INTO idempotency VALUES (?,?,?)",
                     (sender, idempotency_key, payload_hash),

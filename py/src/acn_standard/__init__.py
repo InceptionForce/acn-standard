@@ -43,6 +43,7 @@ from .lifecycle import (
 )
 from .ledger import (
     InMemoryTransactionStore,
+    StaleTransaction,
     StoreConflict,
     SubmissionResult,
     TransactionLedger,
@@ -89,6 +90,7 @@ __all__ = [
     "apply_envelope",
     "transaction_state",
     "InMemoryTransactionStore",
+    "StaleTransaction",
     "StoreConflict",
     "SubmissionResult",
     "TransactionLedger",

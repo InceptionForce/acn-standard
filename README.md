@@ -24,6 +24,7 @@ framework or transport.
 
 | I want to… | Guide |
 |---|---|
+| See it work in five minutes on a public test network | [Try the sandbox](docs/getting-started/sandbox.md) |
 | Validate, build or sign ACN documents; test my own implementation | [Use the library offline](docs/getting-started/library.md) |
 | Build an app or agent that trades, without running servers | [Build an agent](docs/getting-started/agent-on-a-node.md) |
 | Let an AI assistant trade (Claude, ChatGPT, MCP) | [AI agents and MCP](docs/getting-started/ai-agents-mcp.md) |
@@ -88,7 +89,9 @@ today is in [Using ACN Cloud](docs/getting-started/acn-cloud.md).
 - [Concepts](docs/concepts.md) · [Deployment](docs/deployment.md) · [Conformance](docs/conformance.md)
 - [Reference](docs/reference/README.md) — documents, scenarios, HTTP API, Python API, configuration, errors
 - [Specification](specification/) — the normative text; where the docs and the specification differ, the specification wins
-- [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [Compatibility](COMPATIBILITY.md)
+- [Example agents](examples/README.md) — a buyer, a supplier and a logistics company that trade with each other
+- [Build an implementation](docs/implementers.md) · [Implementations](IMPLEMENTATIONS.md) — independent implementations are what make ACN a standard
+- [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [Compatibility](COMPATIBILITY.md) · [Contributing](CONTRIBUTING.md)
 
 ## Governance, security and license
 

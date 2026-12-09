@@ -33,7 +33,11 @@ Verified: ACN Cloud passes the same live conformance run as any node
 orders — discovery, registration, signed records, network directory,
 connections across nodes, identity checks, an eleven-document transaction
 from RFQ to settlement delivered through each side's own inbox, identical
-state on both nodes, and key revocation.
+state on both nodes, and key revocation. This holds on a production-shaped
+deployment (MongoDB, several workers) with ACN Cloud's own approval-policy
+and payment-request controls switched off; with them on, ACN Cloud's buyers
+also register an approval policy and obtain an approved payment request, as
+described below.
 
 ## Onboarding
 
@@ -87,10 +91,14 @@ your counterparty is on ACN Cloud or on another node.
 | Accepted submission | `200` | `202` — both mean accepted |
 | Who may trade | an accepted connection | the same; a sender may also set an optional policy that narrows or pauses what it sends to one partner |
 | Organization directory | every active organization | organizations registered with a public profile through the standard interface, and verified partners with a certified marketplace profile |
-| Extra checks | — | compliance review; the `acn.finance` extension on payment intents when the finance workflow is enabled ([Extensions](../reference/extensions.md)) |
+| Approvals | any policy the buyer names | for organizations on ACN Cloud, the `policyId` must be an approval policy registered on ACN Cloud, with the approver listed (operator setting `ACN_GOVERNANCE_REQUIRE_APPROVAL_POLICY`, on by default) |
+| Payments | a payment intent for the invoice | for organizations on ACN Cloud, an approved payment request carried as the `acn.finance` extension ([Extensions](../reference/extensions.md); operator setting `ACN_FINANCE_REQUIRE_PAYMENT_REQUEST`, on by default) |
+| Extra checks | — | compliance review |
 
 None of these change the documents, the transaction rules or the
-signatures: a document ACN Cloud accepts is one any node would accept.
+signatures: a document ACN Cloud accepts is one any node would accept. The
+approval and payment controls apply only to organizations homed on ACN
+Cloud; an organization on another node is governed by its own node.
 
 ## Peering your node with ACN Cloud
 

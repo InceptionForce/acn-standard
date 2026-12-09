@@ -23,6 +23,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 import hashlib
 import json
+import threading
 from typing import Any, Protocol
 
 from .lifecycle import CommerceTransaction, TransactionError, apply_envelope
@@ -32,6 +33,21 @@ from .validation import validate_envelope
 
 class StoreConflict(RuntimeError):
     """A concurrent commit won a unique persistence constraint."""
+
+
+class StaleTransaction(StoreConflict):
+    """The transaction changed after it was read; this save is based on old state.
+
+    Raised by a store when the stored revision is not `transaction.revision - 1`.
+    The ledger then re-reads, re-applies and saves again, so two documents
+    arriving at once are applied one after the other instead of one silently
+    overwriting the other.
+    """
+
+
+def expected_revision(transaction: CommerceTransaction) -> int:
+    """The stored revision a save of `transaction` must replace."""
+    return transaction.revision - 1
 
 
 class TransactionStore(Protocol):
@@ -48,7 +64,14 @@ class TransactionStore(Protocol):
         payload_hash: str,
         event: dict,
         envelope: dict,
-    ) -> None: ...
+    ) -> None:
+        """Save atomically: the transaction, the idempotency record, the event.
+
+        Must raise `StaleTransaction` unless the stored revision is
+        `transaction.revision - 1` (no stored transaction counts as 0), and
+        `StoreConflict` if the idempotency key was taken concurrently.
+        """
+        ...
 
 
 class Governance(Protocol):
@@ -71,6 +94,7 @@ class InMemoryTransactionStore:
         self._updated: dict[str, datetime] = {}
         self.events: list[dict] = []
         self.envelopes: list[dict] = []
+        self._lock = threading.Lock()
 
     def get(self, transaction_id: str) -> CommerceTransaction | None:
         value = self._transactions.get(transaction_id)
@@ -122,11 +146,17 @@ class InMemoryTransactionStore:
         event: dict,
         envelope: dict,
     ) -> None:
-        self._transactions[transaction.transaction_id] = deepcopy(transaction)
-        self._updated[transaction.transaction_id] = datetime.now(UTC)
-        self._idempotency[(sender, idempotency_key)] = payload_hash
-        self.events.append(deepcopy(event))
-        self.envelopes.append(deepcopy(envelope))
+        with self._lock:
+            stored = self._transactions.get(transaction.transaction_id)
+            if (stored.revision if stored else 0) != expected_revision(transaction):
+                raise StaleTransaction("transaction changed since it was read")
+            if (sender, idempotency_key) in self._idempotency:
+                raise StoreConflict("idempotency key already committed")
+            self._transactions[transaction.transaction_id] = deepcopy(transaction)
+            self._updated[transaction.transaction_id] = datetime.now(UTC)
+            self._idempotency[(sender, idempotency_key)] = payload_hash
+            self.events.append(deepcopy(event))
+            self.envelopes.append(deepcopy(envelope))
 
 
 @dataclass(frozen=True, slots=True)
@@ -175,8 +205,23 @@ class TransactionLedger:
         self.store = store
         self.governance = governance
 
+    # Attempts before giving up on a transaction that keeps changing under us.
+    STALE_RETRIES = 5
+
     def submit(self, wire_value: dict[str, Any]) -> SubmissionResult:
-        return self.commit(self.prepare(wire_value))
+        """Prepare and commit; on a concurrent change, re-apply to the new state.
+
+        If the document is still legal after the other writer's change it is
+        saved; if not, the engine refuses it, exactly as if it had arrived
+        second.
+        """
+        for attempt in range(self.STALE_RETRIES):
+            try:
+                return self.commit(self.prepare(wire_value))
+            except StaleTransaction:
+                if attempt == self.STALE_RETRIES - 1:
+                    raise
+        raise AssertionError("unreachable")
 
     def prepare(self, wire_value: dict[str, Any]) -> PreparedSubmission:
         """Validate, deduplicate, run governance and apply — without writing."""
@@ -235,6 +280,8 @@ class TransactionLedger:
                 event=prepared.event,
                 envelope=prepared.wire_value,
             )
+        except StaleTransaction:
+            raise  # the caller re-prepares against the new state
         except StoreConflict as exc:
             winner_hash = self.store.idempotency_hash(
                 envelope.sender, envelope.idempotency_key

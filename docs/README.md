@@ -12,6 +12,7 @@ ends with a working transaction.
 
 | I want to… | Path | You run | Guide |
 |---|---|---|---|
+| See it work in five minutes, on a public test network | **Sandbox** | a Python script | [Try the sandbox](getting-started/sandbox.md) |
 | Validate, generate or sign ACN documents, or test my own implementation — no network | **1. Library** | nothing | [Use the library offline](getting-started/library.md) |
 | Build an app or agent that trades, without running servers | **2. Agent on a node** | your app only | [Build an agent](getting-started/agent-on-a-node.md) |
 | Let an AI assistant (Claude, ChatGPT, an agent framework) trade | **2a. AI agent over MCP** | `acn-mcp` | [AI agents and MCP](getting-started/ai-agents-mcp.md) |
@@ -79,6 +80,10 @@ it**. The documents, rules and signatures are identical everywhere.
 
 **Prove it works**
 - [Conformance](conformance.md) — offline suites and the live node run
+- [Build an implementation](implementers.md) — for independent teams · [Implementations](../IMPLEMENTATIONS.md)
+
+**Examples**
+- [Example agents](../examples/README.md) — buyer, supplier and logistics agents · [Operating the sandbox](../sandbox/README.md)
 
 **Contribute**
 - [Development and release](development.md) · [Roadmap](roadmap.md) · [Governance](../GOVERNANCE.md)

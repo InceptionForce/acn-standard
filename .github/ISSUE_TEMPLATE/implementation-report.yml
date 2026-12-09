@@ -1,0 +1,54 @@
+name: Implementation report
+description: Report conformance results for an ACN implementation, to be listed in IMPLEMENTATIONS.md
+title: "Implementation report: <name>"
+labels: ["implementation-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for building an implementation. See docs/implementers.md for how to run each suite.
+  - type: input
+    id: name
+    attributes: {label: Implementation name and repository URL}
+    validations: {required: true}
+  - type: input
+    id: maintainer
+    attributes: {label: Maintainer (person or organization)}
+    validations: {required: true}
+  - type: input
+    id: language
+    attributes: {label: Language and main dependencies}
+    validations: {required: true}
+  - type: checkboxes
+    id: independence
+    attributes:
+      label: Independence
+      options:
+        - label: The implementation does not import or copy acn_standard or other InceptionForce code (using the conformance files and test vectors to test it is fine)
+          required: true
+  - type: input
+    id: version
+    attributes: {label: ACN Standard version tested, placeholder: "0.1.2"}
+    validations: {required: true}
+  - type: checkboxes
+    id: profiles
+    attributes:
+      label: Profiles passed
+      options:
+        - label: document — all valid fixtures accepted, all invalid rejected
+        - label: transaction-execution — all sequence scenarios
+        - label: registry, directory, connections, inbox — `acn-conformance node` against one instance
+        - label: federation — `acn-conformance node` paired with an independent node, both orders
+  - type: textarea
+    id: results
+    attributes:
+      label: Conformance output
+      description: Paste the JSON output of each run, or link to CI logs.
+      render: json
+    validations: {required: true}
+  - type: input
+    id: url
+    attributes: {label: A URL where the node can be tested (optional)}
+  - type: textarea
+    id: notes
+    attributes: {label: Specification ambiguities or problems you hit}

@@ -1,0 +1,21 @@
+# Two sandbox nodes behind automatic HTTPS. DNS for both domains must point
+# here, with ports 80 and 443 open.
+
+(node) {
+	request_body {
+		max_size 1MB
+	}
+	# A visitor opening the bare domain in a browser gets directions, not a 404.
+	@home path /
+	respond @home "ACN sandbox node. Discovery: /.well-known/acn. Start here: https://github.com/InceptionForce/acn-standard/tree/main/sandbox" 200
+}
+
+{$ACCRA_DOMAIN} {
+	import node
+	reverse_proxy accra:8700
+}
+
+{$LAGOS_DOMAIN} {
+	import node
+	reverse_proxy lagos:8700
+}

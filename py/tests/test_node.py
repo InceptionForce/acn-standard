@@ -588,6 +588,27 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(len(config.peers), 2)
         config.validate()
 
+    def test_sandbox_settings(self):
+        config = NodeConfig.from_environment(
+            {
+                "ACN_NODE_ID": "node:sandbox",
+                "ACN_NODE_OPEN_REGISTRATION": "true",
+                "ACN_NODE_MAX_ORGANIZATIONS": "1",
+                "ACN_NODE_ALLOW_INSECURE_PEERS": "true",
+                "ACN_NODE_PEERS": "http://lagos:8700",
+                "ACN_NODE_KEY_FILE": "",
+            }
+        )
+        node = Node(config)  # an http peer on a private network is accepted
+        node.register_organization(
+            {"organizationId": "org:first", "displayName": "First"}
+        )
+        with self.assertRaises(Exception) as caught:
+            node.register_organization(
+                {"organizationId": "org:second", "displayName": "2nd"}
+            )
+        self.assertEqual(getattr(caught.exception, "status", None), 403)
+
     def test_invalid_configuration_is_refused(self):
         with self.assertRaises(ValueError):
             NodeConfig(node_id="Accra", url="http://x").validate()
