@@ -1,0 +1,18 @@
+# Caddy obtains and renews the TLS certificate automatically. Requirements:
+# a DNS record for ACN_DOMAIN pointing at this host, and ports 80 and 443
+# reachable from the internet.
+#
+# Used by deploy/docker-compose.yml, where ACN_DOMAIN comes from deploy/.env.
+# Running Caddy directly on a host instead: replace {$ACN_DOMAIN} with your
+# domain and acn-node:8700 with 127.0.0.1:8700.
+
+{$ACN_DOMAIN} {
+	# Match ACN_NODE_MAX_BODY_BYTES so oversized bodies stop at the edge.
+	request_body {
+		max_size 1MB
+	}
+
+	# Forwards the request path, headers (including ACN-Node-Proof) and body
+	# unchanged, which node-to-node signatures depend on.
+	reverse_proxy acn-node:8700
+}

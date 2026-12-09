@@ -328,3 +328,7 @@ client_env.sh
 
 
 serviceAccountKey.json
+
+# Real deployment secrets
+deploy/acn-node.env
+deploy/.env

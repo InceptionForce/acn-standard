@@ -335,22 +335,7 @@ class Registry:
 
     def verify_envelope(self, envelope: dict, record: dict) -> None:
         """Signature, key validity, standing and capability, per security-profile.md."""
-        try:
-            signature = parse_signature(envelope)
-        except ContractError as exc:
-            raise Unauthenticated(str(exc)) from exc
-        credential = self._usable_credential(record, signature.key_id)
-        if abs(utc_now() - signature.created_at) > self.max_skew:
-            raise Unauthenticated(
-                "signature timestamp is outside the allowed clock skew"
-            )
-        try:
-            verify_envelope_signature(envelope, unb64url(credential["publicKey"]))
-        except ContractError as exc:
-            raise Unauthenticated(str(exc)) from exc
-        needed = required_capability(envelope.get("documentType", ""))
-        if needed not in record["capabilities"]:
-            raise Forbidden(f"sender lacks capability {needed}")
+        verify_envelope_with_record(envelope, record, self.max_skew)
 
     def verify_agent_proof(self, proof: Any, operation: str) -> str:
         """Verify an agent operation proof for an agent homed here."""
@@ -399,26 +384,7 @@ class Registry:
     # --- helpers ---------------------------------------------------------
 
     def _usable_credential(self, record: dict, key_id: str) -> dict:
-        if record.get("status") != "active":
-            raise Unauthenticated("agent is not active")
-        if record.get("organizationStatus") != "active":
-            raise Unauthenticated("agent's organization is not active")
-        credential = next(
-            (item for item in record.get("credentials", []) if item["keyId"] == key_id),
-            None,
-        )
-        if not credential:
-            raise Unauthenticated("signing key does not belong to the agent")
-        if credential["status"] != "active":
-            raise Unauthenticated("signing key is revoked")
-        now = utc_now()
-        if not (
-            parse_timestamp(credential["notBefore"])
-            <= now
-            < parse_timestamp(credential["expiresAt"])
-        ):
-            raise Unauthenticated("signing key is outside its validity window")
-        return credential
+        return usable_credential(record, key_id)
 
     def _local_organization(self, organization_id: str) -> dict:
         organization = self.store.get("organizations", organization_id)
@@ -431,3 +397,53 @@ class Registry:
         if not agent or agent["organizationId"] != organization_id:
             raise NotFound("agent was not found for this organization")
         return agent
+
+
+def usable_credential(record: dict, key_id: str) -> dict:
+    """The agent record's credential `key_id`, if the agent may sign with it now."""
+    if record.get("status") != "active":
+        raise Unauthenticated("agent is not active")
+    if record.get("organizationStatus") != "active":
+        raise Unauthenticated("agent's organization is not active")
+    credential = next(
+        (item for item in record.get("credentials", []) if item["keyId"] == key_id),
+        None,
+    )
+    if not credential:
+        raise Unauthenticated("signing key does not belong to the agent")
+    if credential["status"] != "active":
+        raise Unauthenticated("signing key is revoked")
+    now = utc_now()
+    if not (
+        parse_timestamp(credential["notBefore"])
+        <= now
+        < parse_timestamp(credential["expiresAt"])
+    ):
+        raise Unauthenticated("signing key is outside its validity window")
+    return credential
+
+
+def verify_envelope_with_record(
+    envelope: dict, record: dict, max_skew: timedelta
+) -> None:
+    """Verify an envelope against the sender's agent record (registry.md).
+
+    Usable by any node implementation: the record may be local or resolved
+    from the sender's home node.
+    """
+    try:
+        signature = parse_signature(envelope)
+    except ContractError as exc:
+        raise Unauthenticated(str(exc)) from exc
+    if envelope.get("sender") != record.get("agentId"):
+        raise Unauthenticated("signing key does not belong to the sender")
+    credential = usable_credential(record, signature.key_id)
+    if abs(utc_now() - signature.created_at) > max_skew:
+        raise Unauthenticated("signature timestamp is outside the allowed clock skew")
+    try:
+        verify_envelope_signature(envelope, unb64url(credential["publicKey"]))
+    except ContractError as exc:
+        raise Unauthenticated(str(exc)) from exc
+    needed = required_capability(envelope.get("documentType", ""))
+    if needed not in record["capabilities"]:
+        raise Forbidden(f"sender lacks capability {needed}")

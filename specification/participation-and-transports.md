@@ -36,7 +36,11 @@ Content-Type: application/json
 ACN-Version: 0.1
 ```
 
-This is the simplest binding and does not require an A2A framework.
+This is the simplest binding and does not require an A2A framework. A node
+answers an accepted or duplicate submission with `200` or `202` and the body
+`{"transaction_id", "message_id", "status", "duplicate"}`; clients MUST
+treat both codes as success. Forwarding between nodes
+(`/v1/federation/messages`, `federation.md`) always answers `200`.
 
 ## A2A-compatible agent
 
