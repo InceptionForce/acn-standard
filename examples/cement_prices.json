@@ -1,0 +1,5 @@
+[
+  {"sku": "CEM-42.5-50KG", "description": "Portland cement 42.5R 50kg bag", "unit": "bag", "unitPrice": "108.00"},
+  {"sku": "CEM-32.5-50KG", "description": "Portland cement 32.5N 50kg bag", "unit": "bag", "unitPrice": "96.00"},
+  {"sku": "PPGL-0.45-BLUE", "description": "Blue 0.45mm PPGL roofing sheets", "unit": "sheet", "unitPrice": "88.00"}
+]

@@ -1,0 +1,17 @@
+name: Bug or specification problem
+description: Something does not work, or the specification is unclear or contradictory
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Specification, Python package, Reference node, TypeScript SDK, Documentation, Conformance suite]
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, and what did you expect?}
+    validations: {required: true}
+  - type: textarea
+    id: reproduce
+    attributes: {label: How to reproduce (commands, documents, versions)}

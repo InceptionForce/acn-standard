@@ -52,6 +52,9 @@ py/
                                     and test_docs.py (examples, links, guides run against a live node)
   tools/                            build_sequences.py, build_release.py, generate_sbom.py, live_conformance.py
 npm/                                TypeScript SDK
+examples/                           buyer, supplier and logistics agents; join_network.py
+sandbox/                            the public sandbox: two nodes, demo businesses, HTTPS
+IMPLEMENTATIONS.md                  implementations and their conformance results
 deploy/                             docker-compose.yml, Caddyfile, nginx.conf, acn-node.service, acn-node.env.example
 Dockerfile                          acn-node container image
 ```

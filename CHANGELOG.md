@@ -78,6 +78,32 @@ Wire version is unchanged (`0.1`); every 0.1.1 envelope is still valid.
   profiles and passes `acn-conformance node` paired with `acn-node` in both
   orders.
 
+### Concurrent submissions
+
+- `CommerceTransaction.revision` counts applied documents; stores must refuse
+  a save whose stored revision is not the one it was read at
+  (`StaleTransaction`), and `TransactionLedger.submit` re-applies the document
+  to the new state. Implemented in the in-memory and SQLite stores and in ACN
+  Cloud's MongoDB store, where several workers could previously overwrite each
+  other's changes to one transaction. Specified in `transaction-execution.md`.
+
+### Example agents and the sandbox
+
+- `examples/`: a buyer agent that compares quotes from every matching
+  supplier, a supplier bot that books delivery with a logistics agent in a
+  chained transaction, a logistics bot, and `join_network.py` for one-command
+  onboarding. Tested across two federated nodes, asserting each transaction's
+  exact message sequence.
+- `sandbox/`: a deployable public test network — two federated nodes with
+  open registration, demo businesses that accept connections and trade, daily
+  reset, Caddy for HTTPS.
+- Reference node: `ACN_NODE_MAX_ORGANIZATIONS` and
+  `ACN_NODE_ALLOW_INSECURE_PEERS`. `AcnClient(allow_insecure_http=True)` and
+  `ACN_ALLOW_INSECURE_HTTP` for agents on a node's private network.
+- For implementers: `docs/implementers.md`, `IMPLEMENTATIONS.md`, an
+  implementation-report issue template, `CONTRIBUTING.md`,
+  `CODE_OF_CONDUCT.md`; the roadmap now maps to June 2027 – May 2028.
+
 ### Documentation
 
 - Restructured by what the reader wants to do. `README.md` is a landing page;

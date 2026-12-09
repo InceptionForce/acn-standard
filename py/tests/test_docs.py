@@ -41,6 +41,8 @@ MARKDOWN = sorted(
     [
         *REPO.glob("*.md"),
         REPO / "npm" / "README.md",
+        REPO / "examples" / "README.md",
+        REPO / "sandbox" / "README.md",
         *DOCS.rglob("*.md"),
         *(REPO / "specification").glob("*.md"),
     ]

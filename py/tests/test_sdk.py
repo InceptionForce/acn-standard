@@ -100,6 +100,13 @@ class SdkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             AcnClient("http://acn.example")
 
+    def test_private_network_http_needs_an_explicit_opt_in(self):
+        with self.assertRaises(ValueError):
+            AcnClient("http://accra:8700")
+        AcnClient("http://accra:8700", allow_insecure_http=True)
+        with self.assertRaises(ValueError):
+            AcnClient("ftp://accra:8700", allow_insecure_http=True)
+
     def test_typed_non_retryable_error(self):
         def open_request(request, timeout):
             body = io.BytesIO(b'{"code":"acn.document.invalid","detail":"bad"}')

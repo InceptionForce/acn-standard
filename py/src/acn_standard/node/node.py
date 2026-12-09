@@ -14,7 +14,7 @@ from typing import Any
 from urllib.parse import quote
 
 from ..extensions import validate_network_extension
-from ..ledger import TransactionLedger
+from ..ledger import StaleTransaction, TransactionLedger
 from ..lifecycle import (
     HANDLERS,
     CommerceTransaction,
@@ -70,6 +70,8 @@ class NodeConfig:
     lock_timeout_seconds: float = 5
     lease_seconds: int = 60
     max_body_bytes: int = 1_048_576
+    max_organizations: int | None = None
+    allow_insecure_peers: bool = False
 
     @classmethod
     def from_environment(cls, environ=None) -> "NodeConfig":
@@ -99,6 +101,12 @@ class NodeConfig:
             lock_timeout_seconds=float(env.get("ACN_NODE_LOCK_TIMEOUT_SECONDS", "5")),
             lease_seconds=int(env.get("ACN_NODE_LEASE_SECONDS", "60")),
             max_body_bytes=int(env.get("ACN_NODE_MAX_BODY_BYTES", "1048576")),
+            max_organizations=(
+                int(env["ACN_NODE_MAX_ORGANIZATIONS"])
+                if env.get("ACN_NODE_MAX_ORGANIZATIONS")
+                else None
+            ),
+            allow_insecure_peers=_flag(env.get("ACN_NODE_ALLOW_INSECURE_PEERS")),
         )
 
     def validate(self) -> None:
@@ -134,7 +142,10 @@ class Node:
         self.federation = Federation(
             self.key,
             self.documents,
-            [parse_peer(item) for item in config.peers],
+            [
+                parse_peer(item, allow_insecure=config.allow_insecure_peers)
+                for item in config.peers
+            ],
             timeout_seconds=config.federation_timeout_seconds,
             max_skew_seconds=config.clock_skew_seconds,
             consume_nonce=self.registry.consume_nonce,
@@ -193,6 +204,9 @@ class Node:
         binding = self.documents.get("bindings", str(organization_id))
         if binding:
             raise Conflict(f"{organization_id} is already homed on {binding['nodeId']}")
+        limit = self.config.max_organizations
+        if limit is not None and len(self.documents.find("organizations")) >= limit:
+            raise Forbidden(f"this node accepts at most {limit} organizations")
         return self.registry.register_organization(value)
 
     # --- messages --------------------------------------------------------
@@ -214,7 +228,7 @@ class Node:
             if prepared.duplicate:
                 return asdict(prepared.result)
             if recipient["homeNode"] == self.node_id:
-                result = self.ledger.commit(prepared)
+                result = self._commit(prepared, wire)
                 if not result.duplicate:
                     self.inbox.enqueue(wire)
                 return asdict(result)
@@ -228,7 +242,7 @@ class Node:
                     f"{detail or status}",
                     status=status,
                 )
-            return asdict(self.ledger.commit(prepared))
+            return asdict(self._commit(prepared, wire))
 
     def receive_federated(self, wire: dict[str, Any], from_node: str) -> dict[str, Any]:
         """A message forwarded by the sender's home node."""
@@ -254,7 +268,7 @@ class Node:
         recipient = self.registry.agent_record(envelope.recipient)
         self._authorize(sender, recipient, wire)
         with self._transaction_lock(envelope.transaction_id):
-            result = self.ledger.commit(self._prepare(wire))
+            result = self._commit(self._prepare(wire), wire)
             if not result.duplicate:
                 self.inbox.enqueue(wire)
             return asdict(result)
@@ -272,6 +286,19 @@ class Node:
             raise Invalid(str(exc)) from exc
         except TransactionError as exc:
             raise Conflict(str(exc)) from exc
+
+    def _commit(self, prepared, wire):
+        """Commit; if another writer changed the transaction, re-apply to it.
+
+        For a forwarded message the peer has already accepted it, so it is
+        re-applied here without forwarding again.
+        """
+        for _ in range(TransactionLedger.STALE_RETRIES):
+            try:
+                return self.ledger.commit(prepared)
+            except StaleTransaction:
+                prepared = self._prepare(wire)
+        raise Unavailable("transaction is busy; retry the identical request")
 
     def _authorize(self, sender, recipient, wire) -> dict[str, Any]:
         try:

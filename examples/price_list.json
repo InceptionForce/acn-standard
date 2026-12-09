@@ -1,0 +1,6 @@
+[
+  {"sku": "PPGL-0.45-BLUE", "description": "Blue 0.45mm PPGL roofing sheets", "unit": "sheet", "unitPrice": "85.00"},
+  {"sku": "PPGL-0.40-RED", "description": "Red 0.40mm PPGL roofing sheets", "unit": "sheet", "unitPrice": "78.50"},
+  {"sku": "NAIL-ROOF-3IN", "description": "Roofing nails 3 inch galvanised", "unit": "kg", "unitPrice": "32.00"},
+  {"sku": "CEM-42.5-50KG", "description": "Portland cement 42.5R 50kg bag", "unit": "bag", "unitPrice": "112.00"}
+]

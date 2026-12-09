@@ -50,13 +50,21 @@ class Peer:
     keys: dict[str, bytes] = field(default_factory=dict)
 
 
-def parse_peer(entry: str) -> Peer:
-    """`https://node.example` or `https://node.example#<base64url public key>`."""
+def parse_peer(entry: str, *, allow_insecure: bool = False) -> Peer:
+    """`https://node.example` or `https://node.example#<base64url public key>`.
+
+    Plain http is accepted for loopback addresses, or anywhere when
+    `allow_insecure` is set — for nodes on one private network only.
+    """
     url, _, pinned = entry.strip().partition("#")
     parts = urlsplit(url)
     if parts.scheme not in {"https", "http"} or not parts.netloc:
         raise ValueError(f"peer {entry!r} is not an absolute URL")
-    if parts.scheme == "http" and parts.hostname not in LOCAL_HOSTS:
+    if (
+        parts.scheme == "http"
+        and parts.hostname not in LOCAL_HOSTS
+        and not allow_insecure
+    ):
         raise ValueError(f"peer {entry!r} must use https")
     return Peer(url.rstrip("/"), unb64url(pinned) if pinned else None)
 

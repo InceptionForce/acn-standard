@@ -1,0 +1,77 @@
+# The public ACN sandbox: two federated nodes, demo businesses, automatic HTTPS.
+#
+#   cd sandbox
+#   echo "ACCRA_DOMAIN=sandbox-accra.example.org" >  .env
+#   echo "LAGOS_DOMAIN=sandbox-lagos.example.org" >> .env
+#   docker compose up -d --build
+#
+# Data is in memory and disappears when the nodes restart — schedule a daily
+# `docker compose restart` (see README.md). Node keys persist, so the nodes'
+# identities never change and peers can pin them.
+
+x-node: &node
+  build: ..
+  restart: unless-stopped
+  expose: ["8700"]
+
+services:
+  accra:
+    <<: *node
+    environment:
+      ACN_NODE_ID: node:sandbox-accra
+      ACN_NODE_URL: https://${ACCRA_DOMAIN:?set ACCRA_DOMAIN in sandbox/.env}
+      ACN_NODE_OPEN_REGISTRATION: "true"
+      ACN_NODE_MAX_ORGANIZATIONS: ${MAX_ORGANIZATIONS:-2000}
+      ACN_NODE_DATABASE: ""                  # in memory: a restart is a reset
+      ACN_NODE_KEY_FILE: /data/acn-node.key  # kept: the node's identity
+      ACN_NODE_PEERS: http://lagos:8700      # the private compose network
+      ACN_NODE_ALLOW_INSECURE_PEERS: "true"
+    volumes: [accra-key:/data]
+
+  lagos:
+    <<: *node
+    environment:
+      ACN_NODE_ID: node:sandbox-lagos
+      ACN_NODE_URL: https://${LAGOS_DOMAIN:?set LAGOS_DOMAIN in sandbox/.env}
+      ACN_NODE_OPEN_REGISTRATION: "true"
+      ACN_NODE_MAX_ORGANIZATIONS: ${MAX_ORGANIZATIONS:-2000}
+      ACN_NODE_DATABASE: ""
+      ACN_NODE_KEY_FILE: /data/acn-node.key
+      ACN_NODE_PEERS: http://accra:8700
+      ACN_NODE_ALLOW_INSECURE_PEERS: "true"
+    volumes: [lagos-key:/data]
+
+  demo:
+    build: ..
+    restart: unless-stopped
+    command: ["python", "/app/sandbox/demo.py"]
+    depends_on: [accra, lagos]
+    environment:
+      ACCRA_URL: http://accra:8700
+      LAGOS_URL: http://lagos:8700
+      EXAMPLES: /app/examples
+      DEMO_STATE: /data/demo-state.json
+    volumes:
+      - ../examples:/app/examples:ro
+      - ./demo.py:/app/sandbox/demo.py:ro
+      - demo-state:/data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [accra, lagos]
+    environment:
+      ACCRA_DOMAIN: ${ACCRA_DOMAIN}
+      LAGOS_DOMAIN: ${LAGOS_DOMAIN}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  accra-key:
+  lagos-key:
+  demo-state:
+  caddy-data:
+  caddy-config:

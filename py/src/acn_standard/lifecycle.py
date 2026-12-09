@@ -101,6 +101,10 @@ class CommerceTransaction:
     credit_note_message_id: str | None = None
     credit_note_total: Decimal | None = None
     return_status: str | None = None
+    # Number of documents applied. Deterministic — every node holding the
+    # transaction holds the same revision — and what stores compare to refuse
+    # a save based on state another writer has since changed.
+    revision: int = 0
 
     @classmethod
     def from_rfq(cls, envelope: CommerceEnvelope) -> "CommerceTransaction":
@@ -820,12 +824,15 @@ def apply_envelope(
     if envelope.document_type == "request_for_quote":
         if transaction:
             raise TransactionError("transactionId already exists")
-        return CommerceTransaction.from_rfq(envelope)
+        opened = CommerceTransaction.from_rfq(envelope)
+        opened.revision = 1
+        return opened
     if not transaction:
         if envelope.document_type == "quotation":
             raise TransactionError("Quotation references an unknown transaction")
         raise TransactionError("Document references an unknown transaction")
     transaction.apply(envelope)
+    transaction.revision += 1
     return transaction
 
 
