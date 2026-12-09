@@ -58,7 +58,7 @@ Dockerfile                          acn-node container image
 
 
 ```bash
-pip install -e '.[test]' black
+pip install -e '.[test]' 'black>=26,<27'   # the black major version CI uses
 python -m unittest discover -s py/tests -v     # what CI runs (starts real nodes on localhost)
 black --check py/src py/tests py/tools
 python py/tools/build_sequences.py --check
