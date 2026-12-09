@@ -42,6 +42,9 @@ from .security import sign_agent_proof, sign_envelope
 _TIMESTAMP = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$"
 )
+# POST /v1/messages succeeds with 200; some nodes (ACN Cloud among them) answer
+# 202, which the specification also allows.
+ACCEPTED = (200, 202)
 BUYER = "agent:company-a:procurement"
 SUPPLIER = "agent:company-b:sales"
 
@@ -470,7 +473,7 @@ class NodeConformance:
             status, headers, body = sender.http.call("POST", "/v1/messages", signed)
             self.check(
                 f"{envelope['documentType']} accepted with status {state['status']}",
-                status == 200 and body.get("status") == state["status"],
+                status in ACCEPTED and body.get("status") == state["status"],
                 f"status {status}: {body.get('detail') or body.get('status')}",
                 fatal=True,
             )
@@ -486,7 +489,7 @@ class NodeConformance:
                 status, _, body = sender.http.call("POST", "/v1/messages", signed)
                 self.check(
                     "an identical retry is acknowledged as a duplicate",
-                    status == 200 and body.get("duplicate") is True,
+                    status in ACCEPTED and body.get("duplicate") is True,
                     f"status {status}",
                 )
             self._deliver(recipient, envelope["messageId"])

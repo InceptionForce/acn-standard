@@ -19,6 +19,7 @@ dependencies = ["cryptography>=50,<51"]
 [project.scripts]
 acn-conformance = "acn_standard.cli:main"
 acn-node = "acn_standard.node.__main__:main"
+acn-mcp = "acn_standard.agent.server:main"
 
 [tool.setuptools.dynamic]
 version = {attr = "acn_standard.__version__"}
@@ -37,6 +38,9 @@ package-dir = {"" = "py/src"}
 # the Python validator are kept from drifting apart. Not needed at runtime —
 # the library validates in Python.
 test = ["jsonschema>=4.23,<5"]
+# The MCP server (acn-mcp, acn_standard.agent.server) for AI agents. The
+# toolkit underneath (acn_standard.agent.AgentToolkit) needs nothing extra.
+mcp = ["mcp>=1.10,<2"]
 
 # Pinned to the oldest Python this package supports, matching
 # requires-python. Without it black infers a target from the running

@@ -1,0 +1,44 @@
+# One public ACN node with automatic HTTPS.
+#
+#   cd deploy
+#   cp acn-node.env.example acn-node.env     # fill in
+#   echo "ACN_DOMAIN=acn.accra.example" > .env
+#   docker compose up -d --build
+#
+# Needs a DNS record for ACN_DOMAIN pointing here and ports 80/443 open.
+# Only Caddy is published; the node's plain-HTTP port stays on the internal
+# network.
+
+services:
+  acn-node:
+    build: ..
+    restart: unless-stopped
+    env_file: acn-node.env
+    environment:
+      ACN_NODE_HOST: 0.0.0.0
+      ACN_NODE_PORT: "8700"
+    volumes:
+      - acn-data:/data
+    expose:
+      - "8700"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - acn-node
+    environment:
+      ACN_DOMAIN: ${ACN_DOMAIN:?set ACN_DOMAIN in deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  acn-data:     # node database and signing key — back this up
+  caddy-data:   # TLS certificates
+  caddy-config:

@@ -328,3 +328,11 @@ client_env.sh
 
 
 serviceAccountKey.json
+
+# Real deployment secrets
+deploy/acn-node.env
+deploy/.env
+
+# Built distributions: produced by CI, never committed. A stale wheel here was
+# installed and uploaded alongside the new one.
+dist-pypi/

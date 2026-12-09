@@ -14,7 +14,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="acn-node",
         description="Run an ACN reference node. Configuration comes from ACN_NODE_* "
-        "environment variables; see the README.",
+        "environment variables; see docs/reference/configuration.md.",
     )
     parser.add_argument(
         "--print-config",
