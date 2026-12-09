@@ -32,6 +32,7 @@ from .sdk import (
     signed_envelope,
 )
 from .extensions import ACN_NETWORK_EXTENSION, validate_network_extension
+from .actions import NextAction, next_actions, waiting_for
 from .lifecycle import (
     DEFAULT_MAX_COUNTEROFFERS,
     STATUSES,
@@ -78,6 +79,9 @@ __all__ = [
     "signed_envelope",
     "ACN_NETWORK_EXTENSION",
     "validate_network_extension",
+    "NextAction",
+    "next_actions",
+    "waiting_for",
     "DEFAULT_MAX_COUNTEROFFERS",
     "STATUSES",
     "CommerceTransaction",

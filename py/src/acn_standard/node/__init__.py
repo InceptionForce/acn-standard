@@ -5,7 +5,8 @@
 A complete, dependency-free implementation of every ACN profile — documents,
 transaction execution, registry, directory, connections, inbox and
 federation — so that anyone can run an independent node without ACN Cloud.
-See the repository README, section "Running a node".
+Guide: docs/getting-started/private-node.md. Settings:
+docs/reference/configuration.md.
 """
 
 from .errors import NodeError

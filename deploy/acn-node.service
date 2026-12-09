@@ -1,0 +1,35 @@
+# systemd unit for acn-node on a plain Linux host, behind Caddy or nginx.
+#
+#   sudo useradd --system --home-dir /var/lib/acn-node --create-home acn
+#   sudo python3 -m venv /opt/acn-node && sudo /opt/acn-node/bin/pip install acn-standard
+#   sudo install -d -m 0750 /etc/acn-node
+#   sudo cp acn-node.env.example /etc/acn-node/acn-node.env   # fill in; chmod 0640
+#   sudo cp acn-node.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now acn-node
+
+[Unit]
+Description=ACN reference node
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=acn
+Group=acn
+EnvironmentFile=/etc/acn-node/acn-node.env
+Environment=ACN_NODE_HOST=127.0.0.1
+Environment=ACN_NODE_PORT=8700
+Environment=ACN_NODE_DATABASE=/var/lib/acn-node/acn-node.db
+Environment=ACN_NODE_KEY_FILE=/var/lib/acn-node/acn-node.key
+WorkingDirectory=/var/lib/acn-node
+ExecStart=/opt/acn-node/bin/acn-node
+Restart=on-failure
+RestartSec=2
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/acn-node
+
+[Install]
+WantedBy=multi-user.target

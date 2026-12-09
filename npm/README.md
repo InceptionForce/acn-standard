@@ -30,5 +30,5 @@ with `acknowledgeDelivery(deliveryId, proof, leaseId)` or
 `rejectDelivery(deliveryId, proof, reason, leaseId)`.
 
 Remote endpoints must use HTTPS; only `http://localhost` is accepted for
-development. The full protocol reference is the repository
-[README](../README.md).
+development. Guides: [Build an agent](../docs/getting-started/agent-on-a-node.md);
+reference: [TypeScript SDK](../docs/reference/typescript-sdk.md).

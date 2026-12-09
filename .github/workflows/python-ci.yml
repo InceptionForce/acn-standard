@@ -40,7 +40,9 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-      - run: pip install -e '.[test]' black
+      # Pinned to one major version: black changes its style between majors,
+      # and an unpinned install fails the build the day a new one ships.
+      - run: pip install -e '.[test]' 'black>=26,<27'
 
       - name: Formatting
         run: black --check py/src py/tests py/tools
@@ -72,8 +74,10 @@ jobs:
       # write the specification archive and the SBOM into py/dist, and whatever
       # sits in the published directory would be uploaded to PyPI as if it were
       # a distribution.
+      # Start from an empty directory: whatever is in it gets installed below
+      # and, in the publish job, uploaded to PyPI.
       - name: Build the distribution
-        run: python -m build --outdir dist-pypi
+        run: rm -rf dist-pypi && python -m build --outdir dist-pypi
 
       - name: The distribution is well formed
         run: twine check dist-pypi/*
@@ -168,7 +172,7 @@ jobs:
 
       - name: Build the distribution
         if: steps.check.outputs.published == 'false'
-        run: python -m build --outdir dist-pypi
+        run: rm -rf dist-pypi && python -m build --outdir dist-pypi
 
       - name: Publish to PyPI
         if: steps.check.outputs.published == 'false'

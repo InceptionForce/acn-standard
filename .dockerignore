@@ -1,0 +1,16 @@
+.git
+.github
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+build
+py/build
+dist-pypi
+py/dist
+py/dist-pypi
+**/*.egg-info
+npm
+deploy
+*.db
+*.key
+.DS_Store

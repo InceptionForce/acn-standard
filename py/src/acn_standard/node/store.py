@@ -82,6 +82,25 @@ class MemoryTransactionStore(InMemoryTransactionStore):
         ]
 
 
+SCHEMA = """
+    CREATE TABLE IF NOT EXISTS documents (
+        collection TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
+        PRIMARY KEY (collection, key));
+    CREATE TABLE IF NOT EXISTS transactions (
+        transaction_id TEXT PRIMARY KEY, state TEXT NOT NULL,
+        updated_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS idempotency (
+        sender TEXT NOT NULL, idempotency_key TEXT NOT NULL,
+        payload_hash TEXT NOT NULL, PRIMARY KEY (sender, idempotency_key));
+    CREATE TABLE IF NOT EXISTS envelopes (
+        sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+        transaction_id TEXT NOT NULL, envelope TEXT NOT NULL,
+        event TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS envelopes_by_transaction
+        ON envelopes (transaction_id, sequence);
+"""
+
+
 class SqliteDatabase:
     """One SQLite file shared by both stores, serialized by a lock."""
 
@@ -90,25 +109,7 @@ class SqliteDatabase:
         self.connection.execute("PRAGMA journal_mode=WAL")
         self.lock = threading.RLock()
         with self.lock, self.connection:
-            self.connection.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS documents (
-                    collection TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
-                    PRIMARY KEY (collection, key));
-                CREATE TABLE IF NOT EXISTS transactions (
-                    transaction_id TEXT PRIMARY KEY, state TEXT NOT NULL,
-                    updated_at TEXT NOT NULL);
-                CREATE TABLE IF NOT EXISTS idempotency (
-                    sender TEXT NOT NULL, idempotency_key TEXT NOT NULL,
-                    payload_hash TEXT NOT NULL, PRIMARY KEY (sender, idempotency_key));
-                CREATE TABLE IF NOT EXISTS envelopes (
-                    sequence INTEGER PRIMARY KEY AUTOINCREMENT,
-                    transaction_id TEXT NOT NULL, envelope TEXT NOT NULL,
-                    event TEXT NOT NULL);
-                CREATE INDEX IF NOT EXISTS envelopes_by_transaction
-                    ON envelopes (transaction_id, sequence);
-                """
-            )
+            self.connection.executescript(SCHEMA)
 
 
 class SqliteDocumentStore:
