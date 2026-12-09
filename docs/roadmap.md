@@ -2,13 +2,27 @@
 
 [Docs home](README.md)
 
+## Done
 
-| | Work |
+| | |
 |---|---|
-| ✅ Done | Document contract, signing profile, A2A binding, transaction engine, idempotent ledger, sequence conformance |
-| ✅ Done | Registry and key resolution, directory, capabilities and connections, delivery inbox, reference node with SQLite |
-| ✅ Done | Federation between independently operated nodes; live conformance harness across two nodes |
-| ✅ Done | ACN Cloud serves the registry, directory, connections and federation profiles and passes the live conformance run paired with an independent node, in both orders |
-| Next | Validator and transaction engine in the TypeScript SDK; npm release |
-| Next | Independent implementations and real-world pilot nodes; interoperability reports |
-| Before 1.0 | Two independent implementations passing every profile; external governance review; federation-wide identifier namespaces |
+| ✅ | Document contract, signing profile, A2A binding, transaction engine, idempotent ledger, sequence conformance |
+| ✅ | Registry and key resolution, directory, capabilities and connections, delivery inbox, reference node with SQLite |
+| ✅ | Federation between independently operated nodes; live conformance harness across two nodes |
+| ✅ | ACN Cloud serves the registry, directory, connections and federation profiles and passes the live conformance run paired with an independent node, in both orders |
+| ✅ | Example buyer, supplier and logistics agents, tested across two federated nodes; a deployable public sandbox network |
+
+## June 2027 – May 2028
+
+| Quarter | Network and adoption | Protocol |
+|---|---|---|
+| **Q1** Jun–Aug 2027 | Public sandbox live; first Ghanaian pilot businesses on it; ACN Cloud federation enabled in production | Third-party agents in a transaction — logistics, payment and inspection providers reporting directly instead of through a chained transaction |
+| **Q2** Sep–Nov 2027 | Call for implementations; implementer support; TypeScript SDK with validator and engine on npm; OpenAPI description of the node API | A minimal catalogue/offer document for product discovery; one RFQ to many suppliers; shared codes (product classification, units, Incoterms, tax lines) |
+| **Q3** Dec 2027–Feb 2028 | At least one independent implementation passing the live conformance run paired with the reference node and with ACN Cloud; interoperability report | Partial and instalment invoicing; parallel disputes; returns outside disputes; a mapping to UBL/Peppol e-invoicing |
+| **Q4** Mar–May 2028 | Stable 1.0 for every profile two independent implementations pass; external security review; evaluation report | Domain-verified organization identifiers; push revocation; node discovery; a mobile-money payment profile; an AfCFTA certificate-of-origin document |
+
+## Before 1.0
+
+- Two independent implementations passing every profile ([IMPLEMENTATIONS.md](../IMPLEMENTATIONS.md)).
+- An external security review of the signing, proof and federation code.
+- Governance review and a transparent change process with outside maintainers.

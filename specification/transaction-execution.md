@@ -132,6 +132,21 @@ A refused document MUST NOT change any part of the transaction state, consume
 an idempotency key, or count toward the negotiation bound. Implementations
 SHOULD check every condition before writing any state.
 
+## Concurrent submissions
+
+Two documents for one transaction may arrive at once — at different workers
+of one node, or one locally and one from a peer. An implementation MUST apply
+them one after the other: a document is evaluated against the state that
+includes every document committed before it, never against a state another
+writer has since replaced.
+
+The reference implementation counts applied documents in `revision` (the RFQ
+makes it 1) and saves a transaction only if the stored revision is the one the
+change was read at; otherwise the store raises `StaleTransaction` and the
+ledger re-applies the document to the new state. If the document is no
+longer legal there, it is refused as if it had arrived second. `revision` is
+deterministic, so every node holding a transaction holds the same value.
+
 ## Idempotency
 
 The idempotency namespace is `(sender, idempotencyKey)`. The key is bound to

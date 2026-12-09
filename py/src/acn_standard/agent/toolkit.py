@@ -156,11 +156,15 @@ class AgentConfig:
     journal_path: str = ":memory:"
     # Refuse purchase orders and payments above this (None: no limit).
     max_order_total: Decimal | None = None
+    # Allow a plain-http node URL other than localhost. Only for a node on the
+    # same private network, such as another container.
+    allow_insecure_http: bool = False
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "AgentConfig":
         """ACN_NODE_URL, ACN_AGENT_ID, ACN_KEY_ID, ACN_PRIVATE_KEY_FILE (or
-        ACN_PRIVATE_KEY), optional ACN_JOURNAL and ACN_MAX_ORDER_TOTAL."""
+        ACN_PRIVATE_KEY), optional ACN_JOURNAL, ACN_MAX_ORDER_TOTAL and
+        ACN_ALLOW_INSECURE_HTTP."""
         env = dict(os.environ if env is None else env)
         missing = [
             k for k in ("ACN_NODE_URL", "ACN_AGENT_ID", "ACN_KEY_ID") if not env.get(k)
@@ -195,6 +199,8 @@ class AgentConfig:
                 str(Path(journal).expanduser()) if journal != ":memory:" else journal
             ),
             max_order_total=Decimal(limit) if limit else None,
+            allow_insecure_http=env.get("ACN_ALLOW_INSECURE_HTTP", "").lower()
+            in {"1", "true", "yes", "on"},
         )
 
 
@@ -207,7 +213,11 @@ class AgentToolkit:
         journal: Journal | None = None,
     ):
         self.config = config
-        self.client = client or AcnClient(config.node_url, retry_attempts=2)
+        self.client = client or AcnClient(
+            config.node_url,
+            retry_attempts=2,
+            allow_insecure_http=config.allow_insecure_http,
+        )
         self.journal = journal or Journal(config.journal_path)
 
     def close(self) -> None:

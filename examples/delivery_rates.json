@@ -1,0 +1,6 @@
+[
+  {"region": "Accra", "description": "Truck delivery within Greater Accra", "unit": "delivery", "unitPrice": "450.00"},
+  {"region": "Kumasi", "description": "Truck delivery Accra to Kumasi", "unit": "delivery", "unitPrice": "1800.00"},
+  {"region": "Lagos", "description": "Cross-border truck delivery Accra to Lagos", "unit": "delivery", "unitPrice": "6500.00"},
+  {"default": true, "description": "Truck delivery, other destinations", "unit": "delivery", "unitPrice": "2500.00"}
+]
