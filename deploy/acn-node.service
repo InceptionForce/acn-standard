@@ -1,7 +1,7 @@
 # systemd unit for acn-node on a plain Linux host, behind Caddy or nginx.
 #
 #   sudo useradd --system --home-dir /var/lib/acn-node --create-home acn
-#   sudo python3 -m venv /opt/acn-node && sudo /opt/acn-node/bin/pip install acn-standard
+#   sudo python3 -m venv /opt/acn-node && sudo /opt/acn-node/bin/pip install open-acn
 #   sudo install -d -m 0750 /etc/acn-node
 #   sudo cp acn-node.env.example /etc/acn-node/acn-node.env   # fill in; chmod 0640
 #   sudo cp acn-node.service /etc/systemd/system/

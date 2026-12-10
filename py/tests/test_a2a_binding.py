@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import unittest
 
-from acn_standard import (
+from open_acn import (
     conformance_directory,
     ACN_A2A_EXTENSION,
     ACN_MEDIA_TYPE,

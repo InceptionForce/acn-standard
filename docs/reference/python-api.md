@@ -2,9 +2,9 @@
 
 [Docs home](../README.md) · [Reference](README.md)
 
-Everything `pip install acn-standard` gives you, by module. Task-oriented guides are in [Getting started](../README.md#choose-your-path).
+Everything `pip install open-acn` gives you, by module. Task-oriented guides are in [Getting started](../README.md#choose-your-path).
 
-## Python — `acn_standard`
+## Python — `open_acn`
 
 | Function or class | Purpose |
 |---|---|
@@ -22,7 +22,7 @@ Everything `pip install acn-standard` gives you, by module. Task-oriented guides
 | Engine, ledger, scenarios | See [Transaction engine](#transaction-engine-python). |
 
 ```python
-from acn_standard import AcnClient
+from open_acn import AcnClient
 
 client = AcnClient("https://acn.example.com", timeout=30, retry_attempts=2, retry_delay=0.25)
 submission = client.submit(signed)                     # POST /v1/messages
@@ -45,10 +45,10 @@ Failures raise `AcnClientError` with `status`, `code`, `detail` and
 
 # Transaction engine (Python)
 
-## `acn_standard.lifecycle`
+## `open_acn.lifecycle`
 
 ```python
-from acn_standard import CommerceTransaction, TransactionError, apply_envelope, transaction_state, validate_envelope
+from open_acn import CommerceTransaction, TransactionError, apply_envelope, transaction_state, validate_envelope
 
 transaction = apply_envelope(None, validate_envelope(rfq))         # opens: status "rfq_open"
 apply_envelope(transaction, validate_envelope(quotation))          # mutates in place: "quoted"
@@ -72,13 +72,13 @@ class StrictTransaction(CommerceTransaction):
     MAX_COUNTEROFFERS = 5        # publish as maxCounteroffers in /.well-known/acn
 ```
 
-## `acn_standard.ledger`
+## `open_acn.ledger`
 
 The full submission path: validate → deduplicate → governance → apply →
 commit.
 
 ```python
-from acn_standard import InMemoryTransactionStore, TransactionLedger
+from open_acn import InMemoryTransactionStore, TransactionLedger
 
 class PartnerPolicy:
     def check(self, envelope):
@@ -115,7 +115,7 @@ The accepted event a store receives:
 }
 ```
 
-## `acn_standard.scenarios`
+## `open_acn.scenarios`
 
 | Name | Purpose |
 |---|---|

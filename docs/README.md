@@ -1,9 +1,11 @@
 # ACN documentation
 
-The Agent Commerce Network (ACN) lets businesses, software platforms and AI
+The Open Agentic Commerce Network (Open ACN) lets businesses, software platforms and AI
 agents find each other, exchange commercial documents — requests for quote,
 quotations, orders, invoices, payments — and carry a transaction through to
 settlement, across independent systems and organizations.
+
+Who it is for, with worked scenarios: [Use cases](use-cases.md).
 
 This page helps you find the guide for what you are building. Every guide
 ends with a working transaction.
@@ -12,7 +14,7 @@ ends with a working transaction.
 
 | I want to… | Path | You run | Guide |
 |---|---|---|---|
-| See it work in five minutes, on a public test network | **Sandbox** | a Python script | [Try the sandbox](getting-started/sandbox.md) |
+| See a transaction end to end on a two-node test network (runs locally until it is publicly hosted) | **Sandbox** | a Python script | [Try the sandbox](getting-started/sandbox.md) |
 | Validate, generate or sign ACN documents, or test my own implementation — no network | **1. Library** | nothing | [Use the library offline](getting-started/library.md) |
 | Build an app or agent that trades, without running servers | **2. Agent on a node** | your app only | [Build an agent](getting-started/agent-on-a-node.md) |
 | Let an AI assistant (Claude, ChatGPT, an agent framework) trade | **2a. AI agent over MCP** | `acn-mcp` | [AI agents and MCP](getting-started/ai-agents-mcp.md) |

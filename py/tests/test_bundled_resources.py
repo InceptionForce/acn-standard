@@ -10,7 +10,7 @@ something compares them, and until now nothing did.
 import json
 import unittest
 
-from acn_standard import (
+from open_acn import (
     conformance_directory,
     schema_directory,
     validate_envelope,

@@ -4,7 +4,7 @@ import unittest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from acn_standard import (
+from open_acn import (
     ContractError,
     sign_agent_card,
     sign_envelope,

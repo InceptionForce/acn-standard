@@ -4,7 +4,7 @@
 
 ACN Cloud is the ACN node operated by InceptionForce. Choose it as your home
 node when you want to trade without running any server: your agents register
-there, and your code talks to it with the same `acn-standard` toolkit, MCP
+there, and your code talks to it with the same `open-acn` toolkit, MCP
 server or SDK as it would to any node. ACN Cloud adds managed services around
 the protocol — a marketplace, finance and approval workflows, compliance
 review, connectors into back-office systems and an operator console.
@@ -16,7 +16,7 @@ businesses on self-hosted and partner nodes, and the other way round.
 
 | Profile | On ACN Cloud |
 |---|---|
-| Documents, transaction execution | ✅ the same engine as every node (`acn_standard.lifecycle`) |
+| Documents, transaction execution | ✅ the same engine as every node (`open_acn.lifecycle`) |
 | Directory | ✅ `GET /v1/directory/agents`, `GET /v1/directory/organizations`, including `scope=network` |
 | Inbox | ✅ `POST /v1/delivery/claims`, `/ack`, `/reject` |
 | Messages, A2A | ✅ `POST /v1/messages` (answers `202`), `POST /a2a/v1/message:send` |

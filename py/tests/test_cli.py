@@ -2,8 +2,8 @@ import json, tempfile, unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
-from acn_standard import conformance_directory
-from acn_standard.cli import main
+from open_acn import conformance_directory
+from open_acn.cli import main
 
 CORPUS = conformance_directory()
 ROOT = Path(__file__).resolve().parents[1]

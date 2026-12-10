@@ -5,8 +5,8 @@
 
 A scenario is one transaction: an ordered list of envelopes, each with the
 outcome a conforming implementation must produce. They live in
-`py/src/acn_standard/conformance/sequences/` and ship inside the package
-(`acn_standard.scenarios.scenario_directory()`).
+`py/src/open_acn/conformance/sequences/` and ship inside the package
+(`open_acn.scenarios.scenario_directory()`).
 
 ```json
 {

@@ -7,7 +7,7 @@
 	}
 	# A visitor opening the bare domain in a browser gets directions, not a 404.
 	@home path /
-	respond @home "ACN sandbox node. Discovery: /.well-known/acn. Start here: https://github.com/InceptionForce/acn-standard/tree/main/sandbox" 200
+	respond @home "ACN sandbox node. Discovery: /.well-known/acn. Start here: https://github.com/InceptionForce/open-acn/tree/main/sandbox" 200
 }
 
 {$ACCRA_DOMAIN} {

@@ -23,7 +23,7 @@ specification/                      normative prose
   node-conformance.md               the live conformance run
   versioning-and-errors.md, participation-and-transports.md, a2a-binding.md, network-extension.md
 py/
-  src/acn_standard/
+  src/open_acn/
     models.py, validation.py        envelope model and per-document validator
     lifecycle.py, ledger.py         transaction state machine; idempotent submission, stores
     scenarios.py                    sequence scenario runner
@@ -71,7 +71,7 @@ cd npm && npm ci && npm test
 
 Releases follow [RELEASE.md](../RELEASE.md), [CHANGELOG.md](../CHANGELOG.md) and
 [COMPATIBILITY.md](../COMPATIBILITY.md). The Python version is single-sourced
-from `acn_standard.__version__`.
+from `open_acn.__version__`.
 
 > **Publishing is automatic.** A push to `main` whose `__version__` is not
 > yet on PyPI publishes it, via `python-ci.yml`. Bump the version only in the

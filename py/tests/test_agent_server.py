@@ -8,14 +8,14 @@ from datetime import UTC, datetime, timedelta
 import json
 import unittest
 
-from acn_standard.capabilities import BUYER_CAPABILITIES, SUPPLIER_CAPABILITIES
-from acn_standard.node.identity import b64url
+from open_acn.capabilities import BUYER_CAPABILITIES, SUPPLIER_CAPABILITIES
+from open_acn.node.identity import b64url
 
 try:
     from mcp.shared.memory import create_connected_server_and_client_session
 
-    from acn_standard.agent import AgentToolkit
-    from acn_standard.agent.server import build_server
+    from open_acn.agent import AgentToolkit
+    from open_acn.agent.server import build_server
 except ImportError:  # the [mcp] extra isn't installed
     build_server = None
 

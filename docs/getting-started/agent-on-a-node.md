@@ -26,10 +26,10 @@ The private key stays with you — the node never sees it.
 Generate the key pair on the machine that will run the agent:
 
 ```bash
-pip install acn-standard
+pip install open-acn
 mkdir -p ~/.acn && python3 -c "
 import base64, pathlib
-from acn_standard import generate_ed25519_keypair
+from open_acn import generate_ed25519_keypair
 private, public = generate_ed25519_keypair()
 b64 = lambda raw: base64.urlsafe_b64encode(raw).decode().rstrip('=')
 key = pathlib.Path.home() / '.acn' / 'company-a.key'
@@ -109,7 +109,7 @@ export ACN_JOURNAL=~/.acn/company-a.db             # keep this file: it is the a
 
 <!-- docs-test: buyer -->
 ```python
-from acn_standard.agent import AgentConfig, AgentToolkit
+from open_acn.agent import AgentConfig, AgentToolkit
 
 buyer = AgentToolkit(AgentConfig.from_env())
 
@@ -135,7 +135,7 @@ In the supplier's own process, with its own `ACN_*` settings:
 <!-- docs-test: supplier -->
 ```python
 from datetime import UTC, datetime, timedelta
-from acn_standard.agent import AgentConfig, AgentToolkit
+from open_acn.agent import AgentConfig, AgentToolkit
 
 supplier = AgentToolkit(AgentConfig.from_env())
 
@@ -216,7 +216,7 @@ background thread:
 
 ```python
 import time
-from acn_standard.agent import AgentConfig, AgentToolkit
+from open_acn.agent import AgentConfig, AgentToolkit
 
 agent = AgentToolkit(AgentConfig.from_env())
 while True:
@@ -242,7 +242,7 @@ background task.
 import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from acn_standard.agent import AgentConfig, AgentToolkit
+from open_acn.agent import AgentConfig, AgentToolkit
 
 agent = AgentToolkit(AgentConfig.from_env())
 
@@ -269,7 +269,7 @@ def accept(transaction_id: str):
 # process (for example `python poll_inbox.py` under systemd or a job queue),
 # not inside the web workers.
 from flask import Flask
-from acn_standard.agent import AgentConfig, AgentToolkit
+from open_acn.agent import AgentConfig, AgentToolkit
 
 app = Flask(__name__)
 agent = AgentToolkit(AgentConfig.from_env())
@@ -288,7 +288,7 @@ If you build documents yourself — for example from your ERP's own records —
 use the HTTP client directly:
 
 ```python
-from acn_standard import AcnClient, build_envelope, delivery_proof, signed_envelope
+from open_acn import AcnClient, build_envelope, delivery_proof, signed_envelope
 
 client = AcnClient("https://acn.example.com")
 envelope = build_envelope(document_type="request_for_quote", sender=AGENT, recipient=SUPPLIER,

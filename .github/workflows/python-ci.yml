@@ -1,6 +1,6 @@
 name: Python SDK
 
-# The acn-standard package under py/. Scoped by path so a change to the npm
+# The open-acn package under py/. Scoped by path so a change to the npm
 # SDK does not re-run this, and vice versa — the two are published separately
 # and their pipelines should be able to fail separately.
 
@@ -52,13 +52,13 @@ jobs:
 
       - name: Conformance corpus and schemas are valid JSON
         run: |
-          find py/src/acn_standard/conformance py/src/acn_standard/schemas -name '*.json' \
+          find py/src/open_acn/conformance py/src/open_acn/schemas -name '*.json' \
             -exec python -m json.tool '{}' /dev/null ';'
 
       - name: The CLI a consumer gets is runnable
         run: |
-          acn-conformance suite py/src/acn_standard/conformance/valid
-          acn-conformance validate py/src/acn_standard/conformance/valid/request-for-quote.json
+          acn-conformance suite py/src/open_acn/conformance/valid
+          acn-conformance validate py/src/open_acn/conformance/valid/request-for-quote.json
           acn-conformance sequences
           ACN_NODE_ID=node:ci ACN_NODE_ADMIN_TOKEN=ci-admin-token-0001 acn-node --print-config
 
@@ -88,9 +88,9 @@ jobs:
           import glob, zipfile
           wheel = glob.glob("dist-pypi/*.whl")[0]
           top = {name.split("/")[0] for name in zipfile.ZipFile(wheel).namelist()}
-          stray = {item for item in top if not item.endswith(".dist-info")} - {"acn_standard"}
+          stray = {item for item in top if not item.endswith(".dist-info")} - {"open_acn"}
           assert not stray, f"the wheel would install {stray} into site-packages"
-          print("wheel installs only acn_standard")
+          print("wheel installs only open_acn")
           PY
 
       - name: It installs and works for someone who is not us
@@ -98,10 +98,10 @@ jobs:
           python -m venv /tmp/cleanroom
           /tmp/cleanroom/bin/pip install --quiet dist-pypi/*.whl
           cd /tmp && /tmp/cleanroom/bin/python -c "
-          import acn_standard, importlib.metadata as metadata
-          assert acn_standard.__version__ == metadata.version('acn-standard')
-          from acn_standard import build_envelope, sign_envelope, validate_envelope
-          print('installed', acn_standard.__version__, 'and the public API imports')
+          import open_acn, importlib.metadata as metadata
+          assert open_acn.__version__ == metadata.version('open-acn')
+          from open_acn import build_envelope, sign_envelope, validate_envelope
+          print('installed', open_acn.__version__, 'and the public API imports')
           "
           /tmp/cleanroom/bin/acn-conformance --help > /dev/null
 
@@ -136,7 +136,7 @@ jobs:
 
   publish:
     # Only from main, only after the checks above, and only when the version in
-    # acn_standard.__version__ is one PyPI does not already have. PyPI versions
+    # open_acn.__version__ is one PyPI does not already have. PyPI versions
     # are immutable: re-uploading the same one is a hard error, so without that
     # check every merge after a release would fail on a step with nothing left
     # to do.
@@ -158,16 +158,16 @@ jobs:
       - name: Is this version already published?
         id: check
         run: |
-          version=$(python -c "import acn_standard; print(acn_standard.__version__)")
+          version=$(python -c "import open_acn; print(open_acn.__version__)")
           echo "version=$version" >> "$GITHUB_OUTPUT"
           code=$(curl -s -o /dev/null -w '%{http_code}' \
-            "https://pypi.org/pypi/acn-standard/$version/json")
+            "https://pypi.org/pypi/open-acn/$version/json")
           if [ "$code" = "200" ]; then
             echo "published=true" >> "$GITHUB_OUTPUT"
-            echo "acn-standard $version is already on PyPI; nothing to do"
+            echo "open-acn $version is already on PyPI; nothing to do"
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
-            echo "acn-standard $version is new"
+            echo "open-acn $version is new"
           fi
 
       - name: Build the distribution

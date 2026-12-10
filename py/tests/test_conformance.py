@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import unittest
 
-from acn_standard import ContractError, conformance_directory, validate_envelope
+from open_acn import ContractError, conformance_directory, validate_envelope
 
 CORPUS = conformance_directory()
 ROOT = Path(__file__).resolve().parents[1]

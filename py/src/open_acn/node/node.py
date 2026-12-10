@@ -1,5 +1,5 @@
 """The reference ACN node: registry, directory, connections, inbox, ledger and
-federation composed behind one object. `acn_standard.node.http` exposes it
+federation composed behind one object. `open_acn.node.http` exposes it
 over HTTP; tests and the conformance harness can also drive it directly.
 """
 
@@ -157,7 +157,7 @@ class Node:
 
     def discovery(self) -> dict[str, Any]:
         return {
-            "network": "Agent Commerce Network",
+            "network": "Open Agentic Commerce Network",
             "nodeId": self.node_id,
             "nodeUrl": self.config.url,
             "nodeKeys": [self.key.public()],

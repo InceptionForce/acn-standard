@@ -26,6 +26,45 @@ Cloud, your own `acn-node`, your software platform's, or an association's.
 Because every node applies the same rules to the same signed documents, the
 choice changes who operates the infrastructure, not what a document means.
 
+## Public foundation, private implementations
+
+Every operator's node has two parts.
+
+- **The public foundation**, `open_acn`: the specification, schemas,
+  signing and proofs, transaction engine, registry, directory, connections,
+  inbox and federation. It is what every node must agree on.
+- **A private implementation**, one per operator: storage, hosting, user
+  accounts, and whatever services the operator offers its customers. For ACN
+  Cloud that means partner verification, a marketplace, finance and approval
+  workflows, connectors and a console. For a software vendor, it is their
+  product. For a company, its ERP, warehouse and finance systems.
+
+![Open ACN ecosystem: private operator implementations on top, each importing the public open_acn foundation, with signed documents, records and node proofs on the wire between operators](open-acn-ecosystem-architecture.png)
+
+The private part imports the public part, never the other way round:
+
+1. `open_acn` depends only on the Python standard library and
+   `cryptography` (plus the MCP SDK for the optional MCP server), and never refers to an operator. CI enforces this
+   (`py/tests/test_public_foundation.py`).
+2. **No private service is a protocol dependency.** Whether a document is
+   valid, who may send it, and whether it is legal in its transaction are
+   decided by public rules alone. Delivering it never needs a call to a
+   particular operator.
+3. An operator's extra rules bind only the organizations homed on its node.
+   Extra data travels as a namespaced extension
+   ([Extensions](reference/extensions.md)) that other nodes may ignore.
+4. A private feature becomes part of the protocol only through the public
+   change process in [GOVERNANCE.md](../GOVERNANCE.md), with schemas and
+   conformance scenarios, never by being shipped first by one operator.
+
+There are two ways to build a node. Most operators **build on `open_acn`**:
+they import the engine and add their own storage and services, as ACN Cloud
+does. A team can also **write its own implementation** from the
+specification, in any language. Nodes built either way interoperate. Only
+implementations written from scratch count towards the two independent
+implementations that make a profile stable
+([Build an implementation](implementers.md)).
+
 ## Participants
 **Organization** — a legal business. `org:company-a`.
 

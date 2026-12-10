@@ -3,8 +3,8 @@
 This document is normative for the **federation profile**: how independently
 operated nodes recognize each other, resolve each other's participants, and
 carry a transaction between a buyer on one node and a supplier on another.
-Reference implementation: `acn_standard.node.federation`,
-`acn_standard.node.node`.
+Reference implementation: `open_acn.node.federation`,
+`open_acn.node.node`.
 
 The design goal is that no node — including one run by InceptionForce — is
 required for two other nodes to trade, and no node can act for an
@@ -17,7 +17,7 @@ Ed25519 signing key. It publishes both in `GET /.well-known/acn`:
 
 ```json
 {
-  "network": "Agent Commerce Network",
+  "network": "Open Agentic Commerce Network",
   "nodeId": "node:accra-1",
   "nodeUrl": "https://acn.accra.example",
   "nodeKeys": [{"keyId": "key:node:accra-1", "algorithm": "Ed25519", "publicKey": "<base64url>"}],

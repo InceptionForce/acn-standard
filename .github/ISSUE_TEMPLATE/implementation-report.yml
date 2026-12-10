@@ -24,11 +24,11 @@ body:
     attributes:
       label: Independence
       options:
-        - label: The implementation does not import or copy acn_standard or other InceptionForce code (using the conformance files and test vectors to test it is fine)
+        - label: The implementation does not import or copy open_acn or other InceptionForce code (using the conformance files and test vectors to test it is fine)
           required: true
   - type: input
     id: version
-    attributes: {label: ACN Standard version tested, placeholder: "0.1.2"}
+    attributes: {label: Open ACN version tested, placeholder: "0.2.0"}
     validations: {required: true}
   - type: checkboxes
     id: profiles

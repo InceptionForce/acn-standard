@@ -3,7 +3,7 @@
 This document is normative for the **inbox profile**: how an agent receives
 documents from its home node by pulling them. An agent needs no public
 address and can sit behind NAT or a firewall. Reference implementation:
-`acn_standard.node.inbox`.
+`open_acn.node.inbox`.
 
 ## Model
 

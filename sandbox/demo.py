@@ -35,9 +35,9 @@ from urllib.request import Request, urlopen
 
 sys.path.insert(0, os.environ.get("EXAMPLES", "/app/examples"))
 
-from acn_standard import generate_ed25519_keypair  # noqa: E402
-from acn_standard.agent import AgentConfig, AgentToolkit  # noqa: E402
-from acn_standard.capabilities import (  # noqa: E402
+from open_acn import generate_ed25519_keypair  # noqa: E402
+from open_acn.agent import AgentConfig, AgentToolkit  # noqa: E402
+from open_acn.capabilities import (  # noqa: E402
     BUYER_CAPABILITIES,
     SUPPLIER_CAPABILITIES,
 )

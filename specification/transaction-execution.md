@@ -5,7 +5,7 @@ a well-formed ACN document is *legal* at its point in a transaction, how it
 handles retries, and how conformance to those rules is tested.
 `procurement-lifecycle.md` states the commercial rules in prose; this document
 states the execution model they run in. The reference implementation is
-`acn_standard.lifecycle` (state machine) and `acn_standard.ledger`
+`open_acn.lifecycle` (state machine) and `open_acn.ledger`
 (submission path).
 
 ## Two levels of validity
