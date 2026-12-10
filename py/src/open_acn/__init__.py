@@ -119,11 +119,11 @@ def conformance_directory():
     """Where the bundled conformance corpus lives.
 
     Returns a path containing `valid/` and `invalid/` (one envelope each) and
-    `sequences/` (ordered multi-message scenarios, see `acn_standard.scenarios`). Distributed with the
+    `sequences/` (ordered multi-message scenarios, see `open_acn.scenarios`). Distributed with the
     package so an implementer can check their envelopes against the same
     fixtures this library is tested with, rather than a copy that has drifted:
 
-        from acn_standard import conformance_directory, validate_envelope
+        from open_acn import conformance_directory, validate_envelope
         for path in (conformance_directory() / "valid").glob("*.json"):
             validate_envelope(json.loads(path.read_text()))
     """
@@ -132,4 +132,4 @@ def conformance_directory():
     return files(__name__) / "conformance"
 
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"

@@ -3,7 +3,7 @@
 This document is normative for the **connections profile**: the capability
 vocabulary, partner connections, and the rule that decides whether one agent
 may send a document to another. Reference implementation:
-`acn_standard.capabilities`, `acn_standard.node.connections`.
+`open_acn.capabilities`, `open_acn.node.connections`.
 
 ## Capabilities
 

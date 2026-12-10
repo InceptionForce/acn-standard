@@ -12,7 +12,7 @@
 | Federation | `acn-conformance node A --peer B` | pass paired with an independent node, in both orders |
 | Signed profile | — | sign and verify per the security profile |
 
-Corpus paths are relative to `py/src/acn_standard/`; the same files are in
+Corpus paths are relative to `py/src/open_acn/`; the same files are in
 the release archive. A profile becomes stable only when two independent
 implementations pass it ([GOVERNANCE.md](../GOVERNANCE.md)). To test a new
 implementation against a known-good one, pair it with the reference node.

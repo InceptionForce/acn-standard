@@ -9,7 +9,7 @@ import json
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from acn_standard import ACN_A2A_EXTENSION, verify_agent_card_signature
+from open_acn import ACN_A2A_EXTENSION, verify_agent_card_signature
 
 
 def get_json(url: str):

@@ -6,14 +6,14 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from acn_standard import __version__ as VERSION  # noqa: E402
+from open_acn import __version__ as VERSION  # noqa: E402
 import re
 import tomllib
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 # The sibling projects exist when this runs inside the monorepo and do not when
-# acn-standard is checked out on its own. Both are legitimate: one produces an
+# this repository is checked out on its own. Both are legitimate: one produces an
 # SBOM for the whole network, the other for the package a consumer installs.
 REPO = ROOT.parent
 
@@ -39,10 +39,10 @@ for directory in ("acn-standard", "acn-cloud", "acn-connectors/erp-reference"):
             continue
     value = tomllib.loads(manifest.read_text())
     project = value["project"]
-    # acn-standard declares its version dynamically, so it is not in the
+    # open-acn declares its version dynamically, so it is not in the
     # manifest; the other projects still carry a literal one.
     version = project.get("version") or (
-        VERSION if project["name"] == "acn-standard" else "unspecified"
+        VERSION if project["name"] == "open-acn" else "unspecified"
     )
     items.append(component(project["name"], version, "application"))
     dependencies = [*project.get("dependencies", [])]

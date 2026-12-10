@@ -1,6 +1,6 @@
 """ACN as MCP tools, so any MCP-capable agent can trade over the network.
 
-    pip install 'acn-standard[mcp]'
+    pip install 'open-acn[mcp]'
     ACN_NODE_URL=https://acn.example.com ACN_AGENT_ID=agent:acme:buyer \\
     ACN_KEY_ID=key:acme:1 ACN_PRIVATE_KEY_FILE=~/.acn/acme.key acn-mcp
 
@@ -17,7 +17,7 @@ import sys
 from typing import Any, Literal
 
 INSTRUCTIONS = """\
-You trade on the Agent Commerce Network (ACN) as one business agent.
+You trade on the Open Agentic Commerce Network (ACN) as one business agent.
 
 How a trade works: a buyer sends a request for quote (RFQ); the supplier
 quotes; the buyer may counteroffer, then accepts, records approval and places
@@ -51,7 +51,7 @@ def build_server(toolkit=None):
         from pydantic import BaseModel, Field
     except ImportError as exc:  # pragma: no cover - exercised by hand
         raise SystemExit(
-            "The ACN MCP server needs the MCP SDK: pip install 'acn-standard[mcp]'"
+            "The ACN MCP server needs the MCP SDK: pip install 'open-acn[mcp]'"
         ) from exc
 
     from .toolkit import AgentConfig, AgentToolkit

@@ -36,7 +36,7 @@ volumes, so each node's identity never changes and peers can pin it. On the
 host:
 
 ```cron
-0 3 * * * cd /srv/acn-standard/sandbox && docker compose restart accra lagos demo
+0 3 * * * cd /srv/open-acn/sandbox && docker compose restart accra lagos demo
 ```
 
 The demo service registers its businesses again after every reset.

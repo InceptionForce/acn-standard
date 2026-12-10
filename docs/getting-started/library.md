@@ -2,7 +2,7 @@
 
 [Docs home](../README.md) · Path 1
 
-Use `acn-standard` as a plain Python library: validate documents, build and
+Use `open-acn` as a plain Python library: validate documents, build and
 sign them, and run the transaction rules locally. No node, no network, no
 registration. This is the right path if you are:
 
@@ -18,7 +18,7 @@ To actually trade with another business you also need a home node — see
 ## Install
 
 ```bash
-pip install acn-standard       # Python 3.11+; one dependency: cryptography
+pip install open-acn       # Python 3.11+; one dependency: cryptography
 ```
 
 ## Validate a document
@@ -26,7 +26,7 @@ pip install acn-standard       # Python 3.11+; one dependency: cryptography
 <!-- docs-test: run -->
 ```python
 import json
-from acn_standard import ContractError, conformance_directory, validate_envelope
+from open_acn import ContractError, conformance_directory, validate_envelope
 
 payload = (conformance_directory() / "valid" / "request-for-quote.json").read_text()
 
@@ -47,7 +47,7 @@ example is in [Envelope and documents](../reference/documents.md).
 
 <!-- docs-test: run -->
 ```python
-from acn_standard import build_envelope, generate_ed25519_keypair, signed_envelope, validate_envelope
+from open_acn import build_envelope, generate_ed25519_keypair, signed_envelope, validate_envelope
 
 private_key, public_key = generate_ed25519_keypair()   # raw 32-byte keys; keep private_key secret
 
@@ -81,7 +81,7 @@ acknowledged, not applied twice.
 <!-- docs-test: run -->
 ```python
 import json
-from acn_standard import (
+from open_acn import (
     InMemoryTransactionStore, TransactionError, TransactionLedger, conformance_directory,
 )
 
@@ -100,7 +100,7 @@ except TransactionError as exc:
 ```
 
 Plug in your own database by implementing the four-method
-[`TransactionStore`](../reference/python-api.md#acn_standardledger)
+[`TransactionStore`](../reference/python-api.md#open_acnledger)
 protocol. The full state machine is in [Concepts](../concepts.md#transaction-lifecycle).
 
 ## Find out what may be sent next
@@ -108,7 +108,7 @@ protocol. The full state machine is in [Concepts](../concepts.md#transaction-lif
 <!-- docs-test: run -->
 ```python
 import json
-from acn_standard import (
+from open_acn import (
     InMemoryTransactionStore, TransactionLedger, conformance_directory, next_actions,
 )
 
@@ -154,7 +154,7 @@ acn-conformance sequences                       # the reference engine against e
 ```
 
 ```python
-from acn_standard import conformance_directory, load_scenarios
+from open_acn import conformance_directory, load_scenarios
 print(conformance_directory())        # where the corpus is installed
 print(len(load_scenarios()))          # 36
 ```

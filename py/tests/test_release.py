@@ -4,7 +4,7 @@ import tarfile
 import tempfile
 import unittest
 
-from acn_standard import __version__
+from open_acn import __version__
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "tools/build_release.py"
@@ -23,8 +23,8 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), expected)
             with tarfile.open(archive) as bundle:
                 names = bundle.getnames()
-            self.assertIn(f"acn-standard-{__version__}/manifest.json", names)
-            self.assertIn(f"acn-standard-{__version__}/schema-catalog.json", names)
+            self.assertIn(f"open-acn-{__version__}/manifest.json", names)
+            self.assertIn(f"open-acn-{__version__}/schema-catalog.json", names)
 
 
 if __name__ == "__main__":

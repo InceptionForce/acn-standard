@@ -24,15 +24,15 @@ from unittest import mock
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from acn_standard import (
+from open_acn import (
     canonical_agent_proof,
     canonical_envelope,
     conformance_directory,
     generate_ed25519_keypair,
     load_scenarios,
 )
-from acn_standard.capabilities import BUYER_CAPABILITIES, SUPPLIER_CAPABILITIES
-from acn_standard.lifecycle import HANDLERS
+from open_acn.capabilities import BUYER_CAPABILITIES, SUPPLIER_CAPABILITIES
+from open_acn.lifecycle import HANDLERS
 
 REPO = Path(__file__).resolve().parents[2]
 DOCS = REPO / "docs"
@@ -140,8 +140,8 @@ class GuideTests(unittest.TestCase):
                     self.assertEqual(output.strip(), expected.strip())
 
     def test_agent_guide_trades_against_a_live_node(self):
-        from acn_standard.node import Node, NodeConfig
-        from acn_standard.node.http import serve
+        from open_acn.node import Node, NodeConfig
+        from open_acn.node.http import serve
 
         with socket.socket() as handle:
             handle.bind(("127.0.0.1", 0))

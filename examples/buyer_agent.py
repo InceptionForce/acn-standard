@@ -25,7 +25,7 @@ import time
 from decimal import Decimal
 from typing import Any
 
-from acn_standard.agent import AgentConfig, AgentToolkit
+from open_acn.agent import AgentConfig, AgentToolkit
 
 log = logging.getLogger("buyer_agent")
 

@@ -1,4 +1,4 @@
-"""acn_standard.actions, checked against the sequence scenarios.
+"""open_acn.actions, checked against the sequence scenarios.
 
 Before every accepted step, the document actually sent must be one of the
 actions its sender was offered, replying to the predicted message, with every
@@ -9,7 +9,7 @@ module to the engine: a rule changed in one and not the other fails here.
 from decimal import Decimal, InvalidOperation
 import unittest
 
-from acn_standard import (
+from open_acn import (
     apply_envelope,
     load_scenarios,
     next_actions,

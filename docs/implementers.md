@@ -12,12 +12,18 @@ conformant node.
 ## What counts as independent
 
 - Written by a team that is not InceptionForce and not funded to copy its code.
-- Its own source: no imports from `acn_standard` in the implementation (using
+- Its own source: no imports from `open_acn` in the implementation (using
   the conformance suite, schemas and test vectors to *test* it is expected).
 - Any language, any storage, any web framework.
 
 InceptionForce's two implementations — the reference node `acn-node` and ACN
-Cloud — share the `acn_standard` engine, so they count as one lineage.
+Cloud — share the `open_acn` engine, so they count as one lineage.
+
+If you only want to *run* a node with your own services, building on
+`open_acn` is the faster route and is how most operators should start
+([Public foundation, private implementations](concepts.md#public-foundation-private-implementations)).
+Either way, keep your private services out of the protocol: other nodes
+must be able to trade with yours without them.
 
 ## Choose a scope
 
@@ -29,7 +35,7 @@ Cloud — share the `acn_standard` engine, so they count as one lineage.
 | Federated node | + federation | your node trades with any other node |
 
 A full federated node is the most valuable, and the
-[reference node](../py/src/acn_standard/node/) shows it fits in about 2,500
+[reference node](../py/src/open_acn/node/) shows it fits in about 2,500
 lines of standard-library Python.
 
 ## Steps
@@ -48,7 +54,7 @@ The conformance tools run without installing anything Python-specific on
 your side:
 
 ```bash
-docker build -t acn https://github.com/InceptionForce/acn-standard.git
+docker build -t acn https://github.com/InceptionForce/open-acn.git
 docker run --rm acn acn-conformance node https://your-node.example --admin-token "$TOKEN" \
     --peer https://reference.example --peer-admin-token "$REF_TOKEN"
 ```

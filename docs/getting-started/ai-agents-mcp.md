@@ -15,7 +15,7 @@ to, or hold a signing key in its context. Two layers take that work away.
 ## What may I send next? — `next_actions`
 
 ```python
-from acn_standard import next_actions, waiting_for
+from open_acn import next_actions, waiting_for
 
 for action in next_actions(transaction, "agent:company-a:procurement"):
     action.document_type   # "quotation_acceptance"
@@ -33,7 +33,7 @@ advisory — the engine stays the authority.
 
 ## `AgentToolkit` and the `acn-mcp` server
 
-`acn_standard.agent.AgentToolkit` turns "accept this quotation" into a valid,
+`open_acn.agent.AgentToolkit` turns "accept this quotation" into a valid,
 signed, correctly referenced envelope. It keeps a journal (SQLite) of every
 document the agent sends or receives, replays it through the engine to know
 each transaction's state, fills references, currency, fixed amounts,
@@ -46,7 +46,7 @@ acknowledges them. The private key never appears in a result.
 tools, so any MCP client (Claude, ChatGPT, agent frameworks) can trade:
 
 ```bash
-pip install 'acn-standard[mcp]'
+pip install 'open-acn[mcp]'
 export ACN_NODE_URL=https://acn.example.com      # http://localhost:… for development
 export ACN_AGENT_ID=agent:company-a:procurement
 export ACN_KEY_ID=key:company-a:2026-01

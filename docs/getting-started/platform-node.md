@@ -28,8 +28,8 @@ Run `acn-node` beside your application ([Run your own node](private-node.md),
 
 
 ```python
-from acn_standard.node import Node, NodeConfig
-from acn_standard.node.http import serve
+from open_acn.node import Node, NodeConfig
+from open_acn.node.http import serve
 
 node = Node(NodeConfig(node_id="node:test", url="http://127.0.0.1:8700",
                        admin_token="x" * 32, key_file=None))

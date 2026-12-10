@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0 - unreleased
+
+The project is now **Open ACN** (Open Agentic Commerce Network). Wire
+version is unchanged (`0.1`); every document, signature and record is as
+before, and nodes on 0.1.x and 0.2.0 interoperate.
+
+- **Renamed package.** The PyPI distribution is now `open-acn` (was
+  `acn-standard`) and the Python module is `open_acn` (was `acn_standard`).
+  Replace `pip install acn-standard` with `pip install open-acn` and
+  `from acn_standard import ...` with `from open_acn import ...`; nothing
+  else changes. The command-line tools keep their names (`acn-node`,
+  `acn-mcp`, `acn-conformance`), as do the `ACN_*` environment variables.
+  `acn-standard` 0.1.2 stays on PyPI and receives no further releases.
+- `GET /.well-known/acn` reports `"network": "Open Agentic Commerce Network"`.
+  The field is informative; no implementation should compare it.
+- The repository is `InceptionForce/open-acn`.
+
 ## 0.1.2 - unreleased
 
 Wire version is unchanged (`0.1`); every 0.1.1 envelope is still valid.

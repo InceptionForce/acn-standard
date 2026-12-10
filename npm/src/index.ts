@@ -62,7 +62,7 @@ export function buildEnvelope<T extends Record<string, unknown>>(input: {
 }
 
 /** Deterministic JSON for signing, excluding the signature itself.
- *  Mirrors `acn_standard.security.canonical_envelope` in the Python SDK. */
+ *  Mirrors `open_acn.security.canonical_envelope` in the Python SDK. */
 export function canonicalEnvelope(value: unknown): string {
   return canonical(value);
 }

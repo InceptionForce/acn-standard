@@ -29,8 +29,8 @@ They accept every connection request addressed to them within seconds.
 ## Five minutes
 
 ```bash
-pip install acn-standard
-git clone https://github.com/InceptionForce/acn-standard && cd acn-standard
+pip install open-acn
+git clone https://github.com/InceptionForce/open-acn && cd open-acn
 
 # 1. Join as a buyer — generates your key locally, writes my-shop.env
 python examples/join_network.py --node https://sandbox-accra.example.org \

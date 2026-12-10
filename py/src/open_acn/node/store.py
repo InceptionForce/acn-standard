@@ -2,7 +2,7 @@
 
 Two stores. `DocumentStore` holds registry, connection, delivery and
 federation records as JSON documents in named collections. The transaction
-store implements `acn_standard.ledger.TransactionStore` and additionally
+store implements `open_acn.ledger.TransactionStore` and additionally
 keeps every accepted envelope so a participant can read its history.
 """
 

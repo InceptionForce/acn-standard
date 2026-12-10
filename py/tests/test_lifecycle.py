@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import unittest
 
-from acn_standard import (
+from open_acn import (
     CommerceTransaction,
     InMemoryTransactionStore,
     STATUSES,
@@ -24,7 +24,7 @@ from acn_standard import (
     schema_directory,
     validate_envelope,
 )
-from acn_standard.lifecycle import HANDLERS
+from open_acn.lifecycle import HANDLERS
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = conformance_directory()

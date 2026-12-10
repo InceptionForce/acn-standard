@@ -16,7 +16,7 @@ An agent says *what* it wants -- "accept this quotation", "ship these lines"
 
 Every method returns a JSON-ready dict with ``ok``; failures carry
 ``error: {code, message, retryable}`` and, where useful, what *is* allowed.
-`acn_standard.agent.server` exposes these methods as MCP tools.
+`open_acn.agent.server` exposes these methods as MCP tools.
 """
 
 from __future__ import annotations
