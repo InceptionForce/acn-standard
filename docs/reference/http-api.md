@@ -3,6 +3,13 @@
 [Docs home](../README.md) · [Reference](README.md)
 
 
+**Machine-readable:** [`specification/openapi.json`](../../specification/openapi.json)
+is the OpenAPI 3.1 description of every endpoint on this page. Use it to
+generate a client in any language (for example with OpenAPI Generator), to
+import the API into Postman or Insomnia, or to browse it in Swagger UI or
+Redoc. CI checks it against the reference node's routes and against every
+response from a live two-node conformance run, so it stays true.
+
 Every endpoint below is normative except where marked *recommended*
 (registration is node administration; nodes should offer this interface so
 tools work everywhere, and the reference node implements it exactly). Path

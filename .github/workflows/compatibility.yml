@@ -89,6 +89,18 @@ jobs:
           console.log(`${Object.keys(expected).length} envelopes canonicalise identically`);
           JS
 
+      - name: The TypeScript validator reaches the Python validator's verdicts
+        # The corpus proves both accept what is valid and reject the known
+        # invalid cases. This goes further: tens of thousands of mutated
+        # envelopes (wrong types, nulls, Python truthiness, 28-digit decimal
+        # rounding, timestamps, duplicate lines, extensions), each judged by
+        # Python first. Any disagreement fails, with the mutation that caused it.
+        run: |
+          for seed in 1 2 3; do
+            python py/tools/validator_cases.py /tmp/cases-$seed.json --count 20000 --seed $seed
+            node npm/test/differential.mjs /tmp/cases-$seed.json
+          done
+
       - name: A signature made in TypeScript verifies in Python
         # This direction, not the reverse: the TypeScript SDK signs but does
         # not verify, so Python is the only side that can check the other's

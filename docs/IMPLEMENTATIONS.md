@@ -25,4 +25,4 @@ independent second implementation.
 | SDK | Maintainer | Language | Signs and verifies | Validates | Engine | Agent toolkit |
 |---|---|---|---|---|---|---|
 | `open-acn` | Worlako | Python | ✅ | ✅ | ✅ | ✅ |
-| `npm/` | Worlako | TypeScript | signs only | — | — | — |
+| `npm/` | Worlako | TypeScript | signs only | ✅ (agrees with Python on the corpus and 60,000 mutated envelopes) | — | — |

@@ -185,13 +185,18 @@ serves are in [Using ACN Cloud](docs/getting-started/acn-cloud.md).
   logistics agents that complete a three-party transaction across two
   federated nodes;
 - ACN Cloud passing the same live run, paired with an independent
-  `acn-node`, in both orders.
+  `acn-node`, in both orders;
+- an [OpenAPI 3.1 description](specification/openapi.json) of the node API,
+  checked in CI against real node responses, for generating clients in any
+  language;
+- a TypeScript validator that reaches the same verdicts as the Python
+  reference on the whole corpus and on 60,000 mutated envelopes per CI run.
 
 **In development** ([roadmap](docs/roadmap.md)):
 
 - a public sandbox network: the deployment is in [`sandbox/`](sandbox) and
   runs locally today; public hosting is planned for mid-2027;
-- the TypeScript SDK on npm, and an OpenAPI description of the node API;
+- the TypeScript SDK on npm, and its transaction engine;
 - a second, independent implementation. Both current implementations share
   this engine, so no profile can be called stable yet;
 - multi-party transactions (logistics, payment and inspection providers),

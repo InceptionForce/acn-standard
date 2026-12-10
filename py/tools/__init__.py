@@ -1,1 +1,1 @@
-"""ACN Standard release tools."""
+"""Open ACN release tools."""

@@ -38,6 +38,7 @@ TITLES = {
 class Route:
     def __init__(self, method: str, pattern: str, handler: Callable):
         self.method = method
+        self.pattern = pattern
         self.regex = re.compile(
             "^" + re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", pattern) + "$"
         )

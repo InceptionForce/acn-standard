@@ -1,7 +1,7 @@
 # Open ACN TypeScript SDK
 
 Typed, zero-runtime-dependency helpers for ACN 0.1: envelope construction,
-Ed25519 Web Crypto signing, native submission, the A2A 1.0 binding and the
+validation (the same verdicts as the Python reference), Ed25519 Web Crypto signing, native submission, the A2A 1.0 binding and the
 delivery inbox. It will be published to npm as `open-acn`; until then, build
 from source with
 `npm ci && npm run build`.
