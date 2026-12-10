@@ -159,8 +159,7 @@ way only, from private to public:
   extra data on a document carries it as a namespaced extension, for
   example `acn.finance` ([Extensions](docs/reference/extensions.md)). Nodes
   that do not know an extension still accept the document.
-  [GOVERNANCE.md](docs/GOVERNANCE.md) forbids an InceptionForce feature from
-  becoming a requirement without the normal public process.
+  [GOVERNANCE.md](docs/GOVERNANCE.md).
 - **A private policy binds only its own customers.** ACN Cloud's approval
   and payment controls apply to organizations homed on ACN Cloud. A
   counterparty on another node is governed by its own node.
