@@ -1,6 +1,6 @@
 name: npm SDK
 
-# The @agent-commerce-network/sdk package under npm/. Scoped by path so a
+# The open-acn npm package under npm/. Scoped by path so a
 # change to the Python SDK does not re-run this, and vice versa — the two are
 # published separately and their pipelines should be able to fail separately.
 
@@ -24,10 +24,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The scope this package publishes under. Asserted rather than assumed:
-  # renaming away from it would silently publish somewhere else, and an
-  # unscoped name would land in the public root namespace.
-  NPM_SCOPE: "@agent-commerce-network"
+  # The name this package publishes under. Asserted rather than assumed: a
+  # rename in package.json would otherwise silently publish somewhere else.
+  NPM_PACKAGE: "open-acn"
 
 jobs:
   test:
@@ -46,7 +45,6 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           registry-url: https://registry.npmjs.org
-          scope: ${{ env.NPM_SCOPE }}
           cache: npm
           cache-dependency-path: npm/package-lock.json
 
@@ -64,7 +62,6 @@ jobs:
         with:
           node-version: "22"
           registry-url: https://registry.npmjs.org
-          scope: ${{ env.NPM_SCOPE }}
           cache: npm
           cache-dependency-path: npm/package-lock.json
       - run: npm ci
@@ -73,18 +70,17 @@ jobs:
       # and an explicit step is cheaper than rediscovering why.
       - run: npm run build
 
-      - name: The package publishes under ${{ env.NPM_SCOPE }}, publicly
+      - name: The package publishes as ${{ env.NPM_PACKAGE }}, publicly
         run: |
           node - <<'JS'
           const manifest = require('./package.json');
-          const scope = process.env.NPM_SCOPE;
+          const expected = process.env.NPM_PACKAGE;
           const problems = [];
-          if (!manifest.name.startsWith(`${scope}/`)) {
-            problems.push(`name is ${manifest.name}, not under ${scope}`);
+          if (manifest.name !== expected) {
+            problems.push(`name is ${manifest.name}, not ${expected}`);
           }
-          // A scoped package is private by default; npm refuses the publish
-          // without this rather than publishing it closed, but the failure
-          // arrives at upload time and this says so earlier.
+          // Public by default for an unscoped name, but stated so that moving
+          // under a scope later cannot quietly make the publish fail.
           if (manifest.publishConfig?.access !== 'public') {
             problems.push('publishConfig.access is not "public"');
           }
@@ -119,9 +115,9 @@ jobs:
           npm pack --pack-destination /tmp
           mkdir -p /tmp/consumer && cd /tmp/consumer
           npm init -y > /dev/null
-          npm install --silent /tmp/agent-commerce-network-sdk-*.tgz
+          npm install --silent /tmp/open-acn-*.tgz
           node --input-type=module -e "
-          import { canonicalEnvelope, buildEnvelope } from '@agent-commerce-network/sdk';
+          import { canonicalEnvelope, buildEnvelope } from 'open-acn';
           if (typeof canonicalEnvelope !== 'function') throw new Error('missing export');
           console.log('installed from the tarball and the public API imports');
           "
@@ -169,7 +165,6 @@ jobs:
         with:
           node-version: "22"
           registry-url: https://registry.npmjs.org
-          scope: ${{ env.NPM_SCOPE }}
           cache: npm
           cache-dependency-path: npm/package-lock.json
       - run: npm ci

@@ -60,7 +60,7 @@ an `AgentConfig` directly reads none of them.
 
 | Name | Workflow | Purpose |
 |---|---|---|
-| `NPM_SCOPE` | `npm-ci.yml` | npm scope the package publishes under (`@agent-commerce-network`) |
+| `NPM_PACKAGE` | `npm-ci.yml` | npm name the package must publish under (`open-acn`) |
 | `NPM_TOKEN` (secret) | `npm-ci.yml` | npm publish token, exposed as `NODE_AUTH_TOKEN` |
 | `pypi-release` (environment) | `python-ci.yml` | PyPI Trusted Publishing; no token is stored |
 

@@ -310,7 +310,7 @@ not yet on npm — build it from the repository (`cd npm && npm ci && npm run
 build`).
 
 ```ts
-import {AcnClient, buildEnvelope, signEnvelope} from "@agent-commerce-network/sdk";
+import {AcnClient, buildEnvelope, signEnvelope} from "open-acn";
 
 const client = new AcnClient("https://acn.example.com");
 const envelope = buildEnvelope({documentType: "request_for_quote", sender: AGENT,

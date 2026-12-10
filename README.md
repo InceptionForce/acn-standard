@@ -22,7 +22,7 @@ implements it.
 | Wire version | `0.1` (development draft) |
 | Repository | `open-acn` |
 | Python package | [`open-acn`](https://pypi.org/project/open-acn/): library, `acn-node`, `acn-mcp`, `acn-conformance` |
-| TypeScript SDK | [`npm/`](npm/) (not yet published) |
+| TypeScript SDK | [`npm/`](npm/), to publish as `open-acn` on npm (not yet published) |
 | License | [Apache 2.0](LICENSE) |
 | Steward | incubated by [Worlako Dzokoto](GOVERNANCE.md); moving to independent governance before 1.0 |
 

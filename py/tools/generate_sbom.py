@@ -77,9 +77,7 @@ sbom = {
     "specVersion": "1.6",
     "serialNumber": f"urn:uuid:{uuid.uuid4()}",
     "version": 1,
-    "metadata": {
-        "component": component("agent-commerce-network", VERSION, "application")
-    },
+    "metadata": {"component": component("open-acn", VERSION, "application")},
     "components": items,
 }
 output = ROOT / "dist" / "acn-sbom.cdx.json"
