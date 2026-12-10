@@ -9,7 +9,7 @@ language, a whole independent implementation.
 | You want to | Start here |
 |---|---|
 | Report a bug or an unclear part of the specification | Open an issue. Specification ambiguities are bugs. |
-| Build an independent implementation | [Build an implementation](docs/implementers.md), then file an [implementation report](.github/ISSUE_TEMPLATE/implementation-report.yml) |
+| Build an independent implementation | [Build an implementation](implementers.md), then file an [implementation report](../.github/ISSUE_TEMPLATE/implementation-report.yml) |
 | Propose a change to the protocol | Open an issue first describing the problem; see *Normative changes* below |
 | Improve docs, examples or the reference code | Open a pull request |
 
@@ -30,7 +30,7 @@ black --check py/src py/tests py/tools
 cd npm && npm ci && npm test
 ```
 
-Everything CI checks is in [docs/development.md](docs/development.md). The
+Everything CI checks is in [docs/development.md](development.md). The
 docs are tested too: examples must match the corpus and every link must
 resolve.
 
@@ -40,6 +40,6 @@ resolve.
 - Keep the specification, schemas, conformance files and reference code in
   step in the same pull request.
 - By contributing you agree your contribution is licensed under the
-  [Apache License 2.0](LICENSE).
+  [Apache License 2.0](../LICENSE).
 
 Participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md).

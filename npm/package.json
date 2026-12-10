@@ -1,7 +1,7 @@
 {
-  "name": "@agent-commerce-network/sdk",
+  "name": "open-acn",
   "version": "0.1.0",
-  "description": "TypeScript SDK for ACN 0.1 and its A2A 1.0 binding",
+  "description": "Open ACN TypeScript SDK: ACN 0.1 envelopes, signing and the A2A 1.0 binding",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

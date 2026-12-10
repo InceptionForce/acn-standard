@@ -10,12 +10,32 @@ on:
     paths:
       - "py/**"
       - "pyproject.toml"
+      - "Dockerfile"
+      - "examples/**"
+      - "sandbox/**"
+      - "deploy/**"
+      # The test suite runs the documentation's examples and checks its links.
+      - "docs/**"
+      - "specification/**"
+      - "*.md"
+      - "npm/README.md"
       - ".github/workflows/python-ci.yml"
-  # pull_request:
-  #   paths:
-  #     - "py/**"
-  #     - "pyproject.toml"
-  #     - ".github/workflows/python-ci.yml"
+  # Pull requests too: outside contributors and implementers see the same
+  # checks before a change is merged.
+  pull_request:
+    paths:
+      - "py/**"
+      - "pyproject.toml"
+      - "Dockerfile"
+      - "examples/**"
+      - "sandbox/**"
+      - "deploy/**"
+      # The test suite runs the documentation's examples and checks its links.
+      - "docs/**"
+      - "specification/**"
+      - "*.md"
+      - "npm/README.md"
+      - ".github/workflows/python-ci.yml"
   workflow_dispatch:
 
 permissions:
@@ -61,6 +81,96 @@ jobs:
           acn-conformance validate py/src/open_acn/conformance/valid/request-for-quote.json
           acn-conformance sequences
           ACN_NODE_ID=node:ci ACN_NODE_ADMIN_TOKEN=ci-admin-token-0001 acn-node --print-config
+
+  live-network:
+    # Two real acn-node processes peered over HTTP, and the public live
+    # conformance run in both directions: discovery, registration, signed
+    # records, connections, a transaction from RFQ to settlement through each
+    # node's inbox, identical state on both nodes, key revocation. The unit
+    # tests drive the node in-process; this is the network as a user runs it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install .
+
+      - name: Start two federated nodes
+        run: |
+          start() {  # id port peer-port admin-token
+            ACN_NODE_ID=node:$1 ACN_NODE_PORT=$2 ACN_NODE_ADMIN_TOKEN=$4 \
+            ACN_NODE_DATABASE=$RUNNER_TEMP/$1.db ACN_NODE_KEY_FILE=$RUNNER_TEMP/$1.key \
+            ACN_NODE_URL=http://127.0.0.1:$2 ACN_NODE_PEERS=http://127.0.0.1:$3 \
+            nohup acn-node > $RUNNER_TEMP/$1.log 2>&1 &
+          }
+          start ci-accra 8701 8702 accra-admin-token-0001
+          start ci-lagos 8702 8701 lagos-admin-token-0002
+          for port in 8701 8702; do
+            for attempt in $(seq 1 30); do
+              curl -sf http://127.0.0.1:$port/.well-known/acn > /dev/null && continue 2
+              sleep 1
+            done
+            echo "::error::node on port $port did not start"; exit 1
+          done
+
+      - name: Live conformance, Accra as the node under test
+        run: |
+          acn-conformance node http://127.0.0.1:8701 --admin-token accra-admin-token-0001 \
+            --peer http://127.0.0.1:8702 --peer-admin-token lagos-admin-token-0002 \
+            > $RUNNER_TEMP/accra.json
+
+      - name: Live conformance, Lagos as the node under test
+        run: |
+          acn-conformance node http://127.0.0.1:8702 --admin-token lagos-admin-token-0002 \
+            --peer http://127.0.0.1:8701 --peer-admin-token accra-admin-token-0001 \
+            > $RUNNER_TEMP/lagos.json
+
+      - name: Summary
+        if: always()
+        run: |
+          for name in accra lagos; do
+            python - "$RUNNER_TEMP/$name.json" "$name" <<'PY' || true
+          import json, sys
+          result = json.load(open(sys.argv[1]))
+          failed = [c["name"] for c in result["checks"] if not c["passed"]]
+          passed = len(result["checks"]) - len(failed)
+          print(f"{sys.argv[2]}: {passed}/{len(result['checks'])} checks passed")
+          for name in failed:
+              print(f"::error::{sys.argv[2]}: {name}")
+          PY
+          done
+          tail -n 20 $RUNNER_TEMP/*.log
+
+  container:
+    # The reference node image implementers build straight from this
+    # repository (docker build https://github.com/InceptionForce/open-acn.git),
+    # and the compose files the deployment and sandbox guides use.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t acn-node .
+
+      - name: The image starts, answers and reports healthy
+        run: |
+          docker run -d --name acn-node -p 8700:8700 \
+            -e ACN_NODE_ID=node:ci-image -e ACN_NODE_ADMIN_TOKEN=ci-admin-token-0001 acn-node
+          for attempt in $(seq 1 30); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' acn-node)
+            [ "$status" = healthy ] && break
+            sleep 2
+          done
+          docker logs acn-node
+          [ "$status" = healthy ] || { echo "::error::container is $status"; exit 1; }
+          curl -sf http://127.0.0.1:8700/.well-known/acn | python -m json.tool
+
+      - name: Compose files are valid
+        run: |
+          # The deployment guide's first step: copy the example settings.
+          cp deploy/acn-node.env.example deploy/acn-node.env
+          ACN_DOMAIN=node.example.org docker compose -f deploy/docker-compose.yml config -q
+          export ACCRA_DOMAIN=accra.example.org LAGOS_DOMAIN=lagos.example.org
+          docker compose -f sandbox/docker-compose.yml config -q
+          docker compose -f sandbox/docker-compose.yml -f sandbox/docker-compose.local.yml config -q
 
   package:
     runs-on: ubuntu-latest
@@ -141,7 +251,7 @@ jobs:
     # check every merge after a release would fail on a step with nothing left
     # to do.
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [test, package, audit]
+    needs: [test, live-network, container, package, audit]
     runs-on: ubuntu-latest
     environment: pypi-release
     permissions:

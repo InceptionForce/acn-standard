@@ -4,7 +4,7 @@
 
 ACN becomes a standard, rather than one company's protocol, when
 independent teams build implementations that interoperate. Under
-[GOVERNANCE.md](../GOVERNANCE.md), no profile becomes stable until **two
+[GOVERNANCE.md](GOVERNANCE.md), no profile becomes stable until **two
 independent implementations** pass its conformance runs. Yours could be one
 of them. This page is the path, from an empty repository to a listed,
 conformant node.
@@ -35,7 +35,7 @@ must be able to trade with yours without them.
 | Federated node | + federation | your node trades with any other node |
 
 A full federated node is the most valuable, and the
-[reference node](../py/src/open_acn/node/) shows it fits in about 2,500
+[reference node](../py/src/open_acn/node) shows it fits in about 2,500
 lines of standard-library Python.
 
 ## Steps
@@ -71,7 +71,7 @@ implementation is for.
 
 ## Getting listed
 
-Conformant implementations are listed in [IMPLEMENTATIONS.md](../IMPLEMENTATIONS.md)
+Conformant implementations are listed in [IMPLEMENTATIONS.md](IMPLEMENTATIONS.md)
 with the profiles they pass, the version tested and a link to the run's JSON
 output. Listing is how the governance rule is satisfied, so results must be
 reproducible by anyone with your node's URL.

@@ -1,5 +1,5 @@
 name: Implementation report
-description: Report conformance results for an ACN implementation, to be listed in IMPLEMENTATIONS.md
+description: Report conformance results for an ACN implementation, to be listed in docs/IMPLEMENTATIONS.md
 title: "Implementation report: <name>"
 labels: ["implementation-report"]
 body:

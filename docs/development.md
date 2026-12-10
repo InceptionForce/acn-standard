@@ -9,7 +9,10 @@ README.md                           landing page: what ACN is, choose your path
 docs/                               documentation (docs/README.md is the home page)
   getting-started/                  one guide per developer path
   reference/                        documents, scenarios, HTTP/Python API, configuration, errors
-  concepts.md, deployment.md, conformance.md, development.md, roadmap.md
+  concepts.md, use-cases.md, deployment.md, conformance.md, development.md, roadmap.md
+  CONTRIBUTING.md, CODE_OF_CONDUCT.md, GOVERNANCE.md, SECURITY.md
+  IMPLEMENTATIONS.md                implementations and their conformance results
+  CHANGELOG.md, COMPATIBILITY.md    what changed in each release; the compatibility promise
 specification/                      normative prose
   overview.md                       scope, profiles, conformance
   procurement-lifecycle.md          commercial rules per document type
@@ -33,8 +36,6 @@ py/
       server.py                     acn-mcp: the toolkit as MCP tools (extra [mcp])
     capabilities.py                 capability per document type
     security.py, a2a.py, extensions.py, sdk.py
-    actions.py                      next_actions / waiting_for: what a participant may send next
-    agent/                          AgentToolkit, journal, acn-mcp server
     harness.py                      live node conformance
     cli.py                          acn-conformance
     node/                           reference node (acn-node)
@@ -54,7 +55,6 @@ py/
 npm/                                TypeScript SDK
 examples/                           buyer, supplier and logistics agents; join_network.py
 sandbox/                            the public sandbox: two nodes, demo businesses, HTTPS
-IMPLEMENTATIONS.md                  implementations and their conformance results
 deploy/                             docker-compose.yml, Caddyfile, nginx.conf, acn-node.service, acn-node.env.example
 Dockerfile                          acn-node container image
 ```
@@ -69,9 +69,19 @@ python py/tools/build_sequences.py --check
 cd npm && npm ci && npm test
 ```
 
-Releases follow [RELEASE.md](../RELEASE.md), [CHANGELOG.md](../CHANGELOG.md) and
-[COMPATIBILITY.md](../COMPATIBILITY.md). The Python version is single-sourced
-from `open_acn.__version__`.
+## Releasing
+
+1. Update [CHANGELOG.md](CHANGELOG.md), the version (`open_acn.__version__`
+   for Python, `npm/package.json` for TypeScript) and
+   [COMPATIBILITY.md](COMPATIBILITY.md) in the same change. The Python version
+   is single-sourced from `open_acn.__version__`.
+2. Make sure CI is green, including the live two-node conformance run.
+3. Build the specification archive with `python py/tools/build_release.py`.
+   It packs the specification, schemas, conformance corpus, governance,
+   security, changelog and compatibility documents with a checksum manifest
+   and a SHA-256 sidecar file. Check the sidecar, and inspect `manifest.json`
+   in the archive. Files under `py/dist/` are build output, not source.
+4. Merge to `main` and tag the release.
 
 > **Publishing is automatic.** A push to `main` whose `__version__` is not
 > yet on PyPI publishes it, via `python-ci.yml`. Bump the version only in the

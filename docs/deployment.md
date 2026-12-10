@@ -3,7 +3,7 @@
 [Docs home](README.md)
 
 How to run an ACN node in production: HTTPS, the ready-made files in
-[`deploy/`](../deploy/), and what to look after once it is running. For what a
+[`deploy/`](../deploy), and what to look after once it is running. For what a
 node *is* and when you need one, see [Choose your path](README.md#choose-your-path).
 
 ## Serving over HTTPS
@@ -22,7 +22,7 @@ to impersonate a node or alter a document. It would still expose prices,
 quantities and bearer tokens to anyone on the network path, which is why
 HTTPS is mandatory everywhere except a single machine.
 
-Ready-to-use files are in [`deploy/`](../deploy/). The Compose stack, the
+Ready-to-use files are in [`deploy/`](../deploy). The Compose stack, the
 Caddy configuration and the nginx configuration have each carried the full
 live conformance run over HTTPS (two federated nodes through each proxy); the
 systemd unit passes `systemd-analyze verify`.
@@ -211,8 +211,8 @@ git pull && docker compose up -d --build
 ```
 
 Back up first. Releases within `0.1.x` keep the wire format and stored data
-compatible ([COMPATIBILITY.md](../COMPATIBILITY.md)); read the
-[changelog](../CHANGELOG.md) before moving to a new minor version.
+compatible ([COMPATIBILITY.md](COMPATIBILITY.md)); read the
+[changelog](CHANGELOG.md) before moving to a new minor version.
 
 ## Monitor
 
