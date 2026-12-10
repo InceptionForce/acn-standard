@@ -17,24 +17,24 @@ from urllib.parse import quote
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from acn_standard.capabilities import BUYER_CAPABILITIES, SUPPLIER_CAPABILITIES
-from acn_standard.harness import (
+from open_acn.capabilities import BUYER_CAPABILITIES, SUPPLIER_CAPABILITIES
+from open_acn.harness import (
     Http,
     Participant,
     run_node_conformance,
     transaction_chain,
 )
-from acn_standard.node import Node, NodeConfig
-from acn_standard.node.errors import Unauthenticated
-from acn_standard.node.http import serve
-from acn_standard.node.identity import (
+from open_acn.node import Node, NodeConfig
+from open_acn.node.errors import Unauthenticated
+from open_acn.node.http import serve
+from open_acn.node.identity import (
     NODE_PROOF_HEADER,
     NodeKey,
     b64url,
     node_proof_header,
     verify_record,
 )
-from acn_standard.sdk import generate_ed25519_keypair
+from open_acn.sdk import generate_ed25519_keypair
 
 ADMIN = "conformance-admin-token"
 

@@ -4,7 +4,7 @@
 
 
 `/v1` errors are `application/problem+json`
-([`schemas/common/problem.schema.json`](../../py/src/acn_standard/schemas/common/problem.schema.json)):
+([`schemas/common/problem.schema.json`](../../py/src/open_acn/schemas/common/problem.schema.json)):
 
 ```json
 {

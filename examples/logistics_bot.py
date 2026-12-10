@@ -22,7 +22,7 @@ from pathlib import Path
 import uuid
 from typing import Any
 
-from acn_standard.agent import AgentConfig, AgentToolkit
+from open_acn.agent import AgentConfig, AgentToolkit
 
 from supplier_bot import SupplierBot
 

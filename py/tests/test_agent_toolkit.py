@@ -14,13 +14,13 @@ import threading
 import unittest
 from urllib.parse import quote
 
-from acn_standard.agent import AgentConfig, AgentToolkit, Journal
-from acn_standard.capabilities import BUYER_CAPABILITIES, SUPPLIER_CAPABILITIES
-from acn_standard.harness import Http
-from acn_standard.node import Node, NodeConfig
-from acn_standard.node.http import serve
-from acn_standard.node.identity import b64url
-from acn_standard.sdk import AcnClient, AcnClientError, generate_ed25519_keypair
+from open_acn.agent import AgentConfig, AgentToolkit, Journal
+from open_acn.capabilities import BUYER_CAPABILITIES, SUPPLIER_CAPABILITIES
+from open_acn.harness import Http
+from open_acn.node import Node, NodeConfig
+from open_acn.node.http import serve
+from open_acn.node.identity import b64url
+from open_acn.sdk import AcnClient, AcnClientError, generate_ed25519_keypair
 
 ADMIN = "toolkit-admin-token-0001"
 

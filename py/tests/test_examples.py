@@ -20,8 +20,8 @@ import unittest
 
 from cryptography.hazmat.primitives import serialization
 
-from acn_standard.agent import AgentConfig, AgentToolkit
-from acn_standard.capabilities import BUYER_CAPABILITIES, SUPPLIER_CAPABILITIES
+from open_acn.agent import AgentConfig, AgentToolkit
+from open_acn.capabilities import BUYER_CAPABILITIES, SUPPLIER_CAPABILITIES
 
 from test_node import Cluster, connect, enroll
 

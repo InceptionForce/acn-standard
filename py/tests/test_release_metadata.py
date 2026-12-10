@@ -29,7 +29,7 @@ def _repo_file(name: str) -> pathlib.Path:
 
 MANIFEST = _repo_file("pyproject.toml")
 
-from acn_standard import __version__  # noqa: E402
+from open_acn import __version__  # noqa: E402
 
 
 class VersionTests(unittest.TestCase):
@@ -42,7 +42,7 @@ class VersionTests(unittest.TestCase):
         )
         self.assertEqual(
             manifest["tool"]["setuptools"]["dynamic"]["version"]["attr"],
-            "acn_standard.__version__",
+            "open_acn.__version__",
         )
 
     def test_the_version_looks_like_a_release(self):
@@ -86,7 +86,7 @@ class PublishabilityTests(unittest.TestCase):
         self.assertEqual(unbounded, [], "dependency has no upper bound")
 
     @unittest.skipUnless(
-        (PROJECT / "src" / "acn_standard").is_dir(), "source layout is required"
+        (PROJECT / "src" / "open_acn").is_dir(), "source layout is required"
     )
     def test_the_wheel_carries_only_the_library(self):
         """A stray top-level package would shadow a consumer's own module.
@@ -119,7 +119,7 @@ class PublishabilityTests(unittest.TestCase):
             top = {name.split("/")[0] for name in zipfile.ZipFile(wheel).namelist()}
         self.assertEqual(
             {entry for entry in top if not entry.endswith(".dist-info")},
-            {"acn_standard"},
+            {"open_acn"},
             "the wheel would install something other than the library",
         )
 

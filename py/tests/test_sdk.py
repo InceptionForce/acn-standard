@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-from acn_standard import AcnClient, AcnClientError, build_envelope, validate_envelope
+from open_acn import AcnClient, AcnClientError, build_envelope, validate_envelope
 
 
 class Response(io.BytesIO):
@@ -67,7 +67,7 @@ class SdkTests(unittest.TestCase):
                 ).encode()
             )
 
-        with patch("acn_standard.sdk.urlopen", open_request):
+        with patch("open_acn.sdk.urlopen", open_request):
             result = AcnClient("https://acn.example", retry_attempts=0).submit(
                 {"hello": "world"}
             )
@@ -92,7 +92,7 @@ class SdkTests(unittest.TestCase):
                 ).encode()
             )
 
-        with patch("acn_standard.sdk.urlopen", open_request):
+        with patch("open_acn.sdk.urlopen", open_request):
             AcnClient("https://acn.example", sleeper=lambda _: None).submit({})
         self.assertEqual(len(attempts), 2)
 
@@ -112,7 +112,7 @@ class SdkTests(unittest.TestCase):
             body = io.BytesIO(b'{"code":"acn.document.invalid","detail":"bad"}')
             raise HTTPError(request.full_url, 422, "bad", {}, body)
 
-        with patch("acn_standard.sdk.urlopen", open_request):
+        with patch("open_acn.sdk.urlopen", open_request):
             with self.assertRaises(AcnClientError) as caught:
                 AcnClient("https://acn.example").submit({})
         self.assertEqual(caught.exception.code, "acn.document.invalid")
@@ -134,7 +134,7 @@ class DeliveryLeaseTests(unittest.TestCase):
 
     def test_acknowledge_sends_the_lease_the_claim_returned(self):
         captured, open_request = self._capture()
-        with patch("acn_standard.sdk.urlopen", open_request):
+        with patch("open_acn.sdk.urlopen", open_request):
             AcnClient("https://acn.example").acknowledge_delivery(
                 "delivery-1", {"agentId": "agent:a"}, lease_id="lease-9"
             )
@@ -144,7 +144,7 @@ class DeliveryLeaseTests(unittest.TestCase):
 
     def test_reject_sends_the_lease_and_reason(self):
         captured, open_request = self._capture()
-        with patch("acn_standard.sdk.urlopen", open_request):
+        with patch("open_acn.sdk.urlopen", open_request):
             AcnClient("https://acn.example").reject_delivery(
                 "delivery-1",
                 {"agentId": "agent:a"},

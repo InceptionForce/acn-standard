@@ -1,4 +1,4 @@
-"""`acn-node` / `python -m acn_standard.node`: run a reference node."""
+"""`acn-node` / `python -m open_acn.node`: run a reference node."""
 
 from __future__ import annotations
 

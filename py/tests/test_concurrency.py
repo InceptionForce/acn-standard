@@ -12,7 +12,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from acn_standard import (
+from open_acn import (
     InMemoryTransactionStore,
     StaleTransaction,
     TransactionError,
@@ -21,7 +21,7 @@ from acn_standard import (
     conformance_directory,
     validate_envelope,
 )
-from acn_standard.node.store import open_stores
+from open_acn.node.store import open_stores
 
 CORPUS = conformance_directory()
 

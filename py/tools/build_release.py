@@ -17,7 +17,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 REPO = PROJECT.parent
 ROOT = PROJECT
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from acn_standard import __version__ as VERSION  # noqa: E402
+from open_acn import __version__ as VERSION  # noqa: E402
 
 INCLUDED = (
     "specification",
@@ -37,12 +37,12 @@ def digest(path: Path) -> str:
 
 def build(output: Path) -> Path:
     output.mkdir(parents=True, exist_ok=True)
-    archive = output / f"acn-standard-{VERSION}.tar.gz"
+    archive = output / f"open-acn-{VERSION}.tar.gz"
     with tempfile.TemporaryDirectory() as temporary:
-        stage = Path(temporary) / f"acn-standard-{VERSION}"
+        stage = Path(temporary) / f"open-acn-{VERSION}"
         # The corpus now ships inside the package; the archive takes it from
         # there so the two can never disagree about what conforms.
-        package = PROJECT / "src" / "acn_standard"
+        package = PROJECT / "src" / "open_acn"
         extras = {
             "conformance": package / "conformance",
             "schemas": package / "schemas",
@@ -71,7 +71,7 @@ def build(output: Path) -> Path:
         )
         files = sorted(path for path in stage.rglob("*") if path.is_file())
         manifest = {
-            "name": "acn-standard",
+            "name": "open-acn",
             "version": VERSION,
             "files": {str(path.relative_to(stage)): digest(path) for path in files},
         }
@@ -90,7 +90,7 @@ def build(output: Path) -> Path:
                         bundle.addfile(info, source)
                 else:
                     bundle.addfile(info)
-    (output / f"acn-standard-{VERSION}.tar.gz.sha256").write_text(
+    (output / f"open-acn-{VERSION}.tar.gz.sha256").write_text(
         f"{digest(archive)}  {archive.name}\n"
     )
     return archive

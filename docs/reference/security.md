@@ -15,7 +15,7 @@ Normative text: [`security-profile.md`](../../specification/security-profile.md)
    the 64-byte signature as unpadded base64url in `value`.
 
 ```python
-from acn_standard import build_envelope, generate_ed25519_keypair, signed_envelope
+from open_acn import build_envelope, generate_ed25519_keypair, signed_envelope
 
 private_key, public_key = generate_ed25519_keypair()      # raw bytes; register public_key
 envelope = build_envelope(
@@ -38,7 +38,7 @@ takes effect on the next registry read. Rotate by registering the new key
 before revoking the old one.
 
 ```python
-from acn_standard import verify_envelope_signature
+from open_acn import verify_envelope_signature
 verify_envelope_signature(signed, public_key)   # raises ContractError if invalid
 ```
 
@@ -68,7 +68,7 @@ refused.
 | Reject | `delivery.reject:<deliveryId>:<leaseId>` |
 
 ```python
-from acn_standard import delivery_proof
+from open_acn import delivery_proof
 proof = delivery_proof(operation="delivery.claim", agent_id=..., key_id=...,
                        private_key=private_key, timestamp="2026-08-15T10:31:00Z")
 ```

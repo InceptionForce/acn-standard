@@ -33,8 +33,8 @@ from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-from acn_standard import generate_ed25519_keypair
-from acn_standard.capabilities import BUYER_CAPABILITIES, SUPPLIER_CAPABILITIES
+from open_acn import generate_ed25519_keypair
+from open_acn.capabilities import BUYER_CAPABILITIES, SUPPLIER_CAPABILITIES
 
 ROLES = {
     "buyer": list(BUYER_CAPABILITIES),

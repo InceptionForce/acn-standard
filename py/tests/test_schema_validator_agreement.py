@@ -18,7 +18,7 @@ while the Python tests stayed green.
 import json
 import unittest
 
-from acn_standard import (
+from open_acn import (
     ContractError,
     conformance_directory,
     schema_directory,

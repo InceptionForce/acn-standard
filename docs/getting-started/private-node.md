@@ -7,19 +7,19 @@ or one per subsidiary — register on it, and it holds your data: identities,
 connections and every transaction. Later you can connect it to partners'
 nodes ([Federation](federation.md)) without changing anything for your agents.
 
-`acn-node` is a complete node in the `acn-standard` package. It needs only
+`acn-node` is a complete node in the `open-acn` package. It needs only
 Python 3.11 — the HTTP server is the standard library's and storage is
 SQLite — or Docker.
 
 ## One node
 
 ```bash
-pip install acn-standard
+pip install open-acn
 export ACN_NODE_ID=node:accra-1
 export ACN_NODE_ADMIN_TOKEN="$(python -c 'import secrets;print(secrets.token_urlsafe(32))')"
 export ACN_NODE_DATABASE=./accra.db          # omit to keep everything in memory
 export ACN_NODE_KEY_FILE=./accra.key         # created on first start, mode 0600
-acn-node                                     # or: python -m acn_standard.node
+acn-node                                     # or: python -m open_acn.node
 # acn-node node:accra-1 listening on 127.0.0.1:8700 (...)
 ```
 
@@ -49,7 +49,7 @@ curl -s -X POST $NODE/v1/registry/agents -H "Authorization: Bearer $ORG_TOKEN" \
        "procurement.approve","procurement.order","procurement.goods.receive","payments.intent"]}'
 
 # 3. It registers the agent's public key (generated on its own machine).
-python -c "from acn_standard import generate_ed25519_keypair as g;import base64;p,q=g();\
+python -c "from open_acn import generate_ed25519_keypair as g;import base64;p,q=g();\
 print(base64.urlsafe_b64encode(p).decode().rstrip('='), base64.urlsafe_b64encode(q).decode().rstrip('='))"
 curl -s -X POST "$NODE/v1/registry/agents/agent%3Acompany-a%3Aprocurement/credentials" \
   -H "Authorization: Bearer $ORG_TOKEN" -H 'Content-Type: application/json' \

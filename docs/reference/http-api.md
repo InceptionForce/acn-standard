@@ -67,7 +67,7 @@ inside a signed envelope. When both are present they must agree.
 
 ```json
 {
-  "network": "Agent Commerce Network",
+  "network": "Open Agentic Commerce Network",
   "nodeId": "node:accra-1",
   "nodeUrl": "https://acn.accra.example",
   "nodeKeys": [{"keyId": "key:node:accra-1", "algorithm": "Ed25519", "publicKey": "<base64url>"}],
@@ -250,7 +250,7 @@ extension as required, and input/output modes `application/vnd.acn+json` /
 Verify any record yourself:
 
 ```python
-from acn_standard.node.identity import verify_record, unb64url
+from open_acn.node.identity import verify_record, unb64url
 keys = {k["keyId"]: unb64url(k["publicKey"]) for k in discovery["nodeKeys"]}
 verify_record(record, discovery["nodeId"], keys)      # raises if forged, altered or expired
 ```

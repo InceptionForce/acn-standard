@@ -3,7 +3,7 @@
 This document defines the **live node conformance** run: the checks a
 running node, or a pair of federated nodes, must pass to claim the registry,
 directory, connections, inbox, transaction-execution and federation
-profiles. The reference runner is `acn-conformance node` (`acn_standard.harness`).
+profiles. The reference runner is `acn-conformance node` (`open_acn.harness`).
 
 Document and sequence conformance (`overview.md`, `transaction-execution.md`)
 test an implementation's logic offline. Node conformance tests the whole

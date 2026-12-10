@@ -25,9 +25,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from acn_standard.scenarios import run_scenario  # noqa: E402
+from open_acn.scenarios import run_scenario  # noqa: E402
 
-PACKAGE = ROOT / "src" / "acn_standard"
+PACKAGE = ROOT / "src" / "open_acn"
 VALID = PACKAGE / "conformance" / "valid"
 OUTPUT = PACKAGE / "conformance" / "sequences"
 SPEC = "procurement-lifecycle.md"

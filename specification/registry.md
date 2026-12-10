@@ -4,7 +4,7 @@ This document is normative for the **registry profile**. It defines how
 organizations, agents and credentials are represented, how anyone resolves an
 agent's public keys from its home node, and — as a RECOMMENDED interface —
 how a node registers them. Reference implementation:
-`acn_standard.node.registry`.
+`open_acn.node.registry`.
 
 ## Home node
 

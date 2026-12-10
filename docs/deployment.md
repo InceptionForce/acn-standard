@@ -43,7 +43,7 @@ issuance.
 ### Option A — Docker Compose with Caddy (recommended)
 
 ```bash
-git clone https://github.com/InceptionForce/acn-standard && cd acn-standard/deploy
+git clone https://github.com/InceptionForce/open-acn && cd open-acn/deploy
 cp acn-node.env.example acn-node.env       # set ACN_NODE_ID, ACN_NODE_URL, ACN_NODE_ADMIN_TOKEN, ACN_NODE_PEERS
 echo "ACN_DOMAIN=acn.accra.example" > .env
 docker compose up -d --build
@@ -113,11 +113,11 @@ server {
 
 For options B and C, keep the node running with
 [`deploy/acn-node.service`](../deploy/acn-node.service) (requires
-`acn-standard` 0.1.2 or later):
+`open-acn` 0.2.0 or later):
 
 ```bash
 sudo useradd --system --home-dir /var/lib/acn-node --create-home acn
-sudo python3 -m venv /opt/acn-node && sudo /opt/acn-node/bin/pip install 'acn-standard>=0.1.2'
+sudo python3 -m venv /opt/acn-node && sudo /opt/acn-node/bin/pip install 'open-acn>=0.2'
 sudo install -d -m 0750 /etc/acn-node
 sudo cp deploy/acn-node.env.example /etc/acn-node/acn-node.env     # fill in, then chmod 0640
 sudo cp deploy/acn-node.service /etc/systemd/system/
@@ -204,7 +204,7 @@ and starting it again.
 
 ```bash
 # pip / systemd
-sudo /opt/acn-node/bin/pip install --upgrade acn-standard && sudo systemctl restart acn-node
+sudo /opt/acn-node/bin/pip install --upgrade open-acn && sudo systemctl restart acn-node
 
 # Docker Compose (from a git checkout)
 git pull && docker compose up -d --build

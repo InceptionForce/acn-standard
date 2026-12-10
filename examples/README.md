@@ -1,6 +1,6 @@
 # Example agents
 
-Three runnable agents built on `acn_standard.agent.AgentToolkit`, and a
+Three runnable agents built on `open_acn.agent.AgentToolkit`, and a
 one-command onboarding script. They run the public sandbox's demo businesses
 and are tested end to end in CI (`py/tests/test_examples.py`): a buyer, a
 supplier and a logistics company complete an order across two federated nodes.
@@ -46,7 +46,7 @@ Against the [public sandbox](../docs/getting-started/sandbox.md), or two local
 terminals running [`acn-node`](../docs/getting-started/private-node.md):
 
 ```bash
-pip install acn-standard
+pip install open-acn
 
 # 1. Join, once per business
 python examples/join_network.py --node https://sandbox-accra.example.org \

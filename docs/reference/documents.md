@@ -54,7 +54,7 @@ Unknown top-level fields are rejected.
 Each section lists who sends the document, when it is allowed, what
 `inReplyTo` must point at, the resulting state, every field, and a complete
 `document` example. Each example is the `document` member of the
-corresponding file in `py/src/acn_standard/conformance/valid/`; a test keeps
+corresponding file in `py/src/open_acn/conformance/valid/`; a test keeps
 them identical. The "Capability" row is what the sending agent must hold, and
 what a partner connection must cover, for the document to be authorized
 ([`connections-and-authorization.md`](../../specification/connections-and-authorization.md)).

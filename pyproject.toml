@@ -3,11 +3,11 @@ requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "acn-standard"
-# Single-sourced from acn_standard.__version__ so a release cannot ship a
+name = "open-acn"
+# Single-sourced from open_acn.__version__ so a release cannot ship a
 # package whose metadata and library disagree about what it is.
 dynamic = ["version"]
-description = "Reference contracts, transaction engine and conformance tools for Agent Commerce Network"
+description = "Open ACN: reference contracts, transaction engine, node and conformance tools for the Open Agentic Commerce Network"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 # 50.0.0 is the floor that clears PYSEC-2026-3552; the earlier advisories in
@@ -17,12 +17,12 @@ license = "Apache-2.0"
 dependencies = ["cryptography>=50,<51"]
 
 [project.scripts]
-acn-conformance = "acn_standard.cli:main"
-acn-node = "acn_standard.node.__main__:main"
-acn-mcp = "acn_standard.agent.server:main"
+acn-conformance = "open_acn.cli:main"
+acn-node = "open_acn.node.__main__:main"
+acn-mcp = "open_acn.agent.server:main"
 
 [tool.setuptools.dynamic]
-version = {attr = "acn_standard.__version__"}
+version = {attr = "open_acn.__version__"}
 
 # The Python project lives under py/ now that the npm SDK shares this
 # repository, so setuptools has to be told where the package actually is.
@@ -38,8 +38,8 @@ package-dir = {"" = "py/src"}
 # the Python validator are kept from drifting apart. Not needed at runtime —
 # the library validates in Python.
 test = ["jsonschema>=4.23,<5"]
-# The MCP server (acn-mcp, acn_standard.agent.server) for AI agents. The
-# toolkit underneath (acn_standard.agent.AgentToolkit) needs nothing extra.
+# The MCP server (acn-mcp, open_acn.agent.server) for AI agents. The
+# toolkit underneath (open_acn.agent.AgentToolkit) needs nothing extra.
 mcp = ["mcp>=1.10,<2"]
 
 # Pinned to the oldest Python this package supports, matching
@@ -50,7 +50,7 @@ mcp = ["mcp>=1.10,<2"]
 target-version = ["py311"]
 
 [tool.setuptools.package-data]
-acn_standard = [
+open_acn = [
     "conformance/valid/*.json",
     "conformance/invalid/*.json",
     "conformance/sequences/*.json",
