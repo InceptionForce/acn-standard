@@ -132,4 +132,4 @@ def conformance_directory():
     return files(__name__) / "conformance"
 
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
