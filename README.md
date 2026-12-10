@@ -22,9 +22,9 @@ implements it.
 | Wire version | `0.1` (development draft) |
 | Repository | `open-acn` |
 | Python package | [`open-acn`](https://pypi.org/project/open-acn/): library, `acn-node`, `acn-mcp`, `acn-conformance` |
-| TypeScript SDK | [`npm/`](npm/) (not yet published) |
+| TypeScript SDK | [`npm/`](npm), to publish as `open-acn` on npm (not yet published) |
 | License | [Apache 2.0](LICENSE) |
-| Steward | incubated by [Worlako Dzokoto](GOVERNANCE.md); moving to independent governance before 1.0 |
+| Steward | incubated by [Worlako Dzokoto](docs/GOVERNANCE.md); moving to independent governance before 1.0 |
 
 ## Why it matters
 
@@ -154,12 +154,12 @@ way only, from private to public:
   transaction rule is decided in this repository or nowhere.
 - **Same tests.** ACN Cloud is checked with the same public conformance
   run as any other node, paired with an independent `acn-node` in both
-  directions ([IMPLEMENTATIONS.md](IMPLEMENTATIONS.md)).
+  directions ([IMPLEMENTATIONS.md](docs/IMPLEMENTATIONS.md)).
 - **Additions are opt-in and namespaced.** A private service that needs
   extra data on a document carries it as a namespaced extension, for
   example `acn.finance` ([Extensions](docs/reference/extensions.md)). Nodes
   that do not know an extension still accept the document.
-  [GOVERNANCE.md](GOVERNANCE.md) forbids an InceptionForce feature from
+  [GOVERNANCE.md](docs/GOVERNANCE.md) forbids an InceptionForce feature from
   becoming a requirement without the normal public process.
 - **A private policy binds only its own customers.** ACN Cloud's approval
   and payment controls apply to organizations homed on ACN Cloud. A
@@ -190,7 +190,7 @@ serves are in [Using ACN Cloud](docs/getting-started/acn-cloud.md).
 
 **In development** ([roadmap](docs/roadmap.md)):
 
-- a public sandbox network: the deployment is in [`sandbox/`](sandbox/) and
+- a public sandbox network: the deployment is in [`sandbox/`](sandbox) and
   runs locally today; public hosting is planned for mid-2027;
 - the TypeScript SDK on npm, and an OpenAPI description of the node API;
 - a second, independent implementation. Both current implementations share
@@ -269,31 +269,31 @@ them to interoperate.
 - [Use cases](docs/use-cases.md): manufacturers, retailers, suppliers, platforms and developers, with what works today
 - [Concepts](docs/concepts.md) · [Deployment](docs/deployment.md) · [Conformance](docs/conformance.md)
 - [Reference](docs/reference/README.md): documents, scenarios, HTTP API, Python API, configuration, errors
-- [Specification](specification/): the normative text. Where the docs and the specification differ, the specification wins.
+- [Specification](specification): the normative text. Where the docs and the specification differ, the specification wins.
 - [Example agents](examples/README.md): a buyer, a supplier and a logistics company that trade with each other
-- [Build an implementation](docs/implementers.md) · [Implementations](IMPLEMENTATIONS.md): independent implementations are what make ACN a standard
-- [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [Compatibility](COMPATIBILITY.md) · [Contributing](CONTRIBUTING.md)
+- [Build an implementation](docs/implementers.md) · [Implementations](docs/IMPLEMENTATIONS.md): independent implementations are what make ACN a standard
+- [Roadmap](docs/roadmap.md) · [Changelog](docs/CHANGELOG.md) · [Compatibility](docs/COMPATIBILITY.md) · [Contributing](docs/CONTRIBUTING.md)
 
 ## Working in the open
 
 - **Code and specifications** are developed here in public, under Apache 2.0.
-- **Changes to the protocol** follow [GOVERNANCE.md](GOVERNANCE.md): a written
+- **Changes to the protocol** follow [GOVERNANCE.md](docs/GOVERNANCE.md): a written
   problem statement, schema changes, conformance scenarios and review. No
   operator's feature becomes a requirement outside that process.
 - **Independent implementations** are listed with the conformance runs they
-  pass in [IMPLEMENTATIONS.md](IMPLEMENTATIONS.md); report yours with an
+  pass in [IMPLEMENTATIONS.md](docs/IMPLEMENTATIONS.md); report yours with an
   [implementation report](.github/ISSUE_TEMPLATE/implementation-report.yml).
 - **Contributions** of code, documents, translations and use cases are
-  welcome ([CONTRIBUTING.md](CONTRIBUTING.md)).
+  welcome ([CONTRIBUTING.md](docs/CONTRIBUTING.md)).
 - **Workshops and presentations** for developers, businesses and trade
   organizations are planned alongside the [roadmap](docs/roadmap.md).
 
 ## Governance, security and license
 
-- [GOVERNANCE.md](GOVERNANCE.md): how normative changes are made. ACN is a
+- [GOVERNANCE.md](docs/GOVERNANCE.md): how normative changes are made. ACN is a
   development draft and not yet an independent industry standard. A profile
   becomes stable only when two independent implementations pass its
   conformance runs.
-- [SECURITY.md](SECURITY.md): reporting vulnerabilities.
-- [Code of conduct](CODE_OF_CONDUCT.md) · [Development and release](docs/development.md)
+- [SECURITY.md](docs/SECURITY.md): reporting vulnerabilities.
+- [Code of conduct](docs/CODE_OF_CONDUCT.md) · [Development and release](docs/development.md)
 - [LICENSE](LICENSE): Apache License 2.0.

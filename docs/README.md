@@ -65,7 +65,7 @@ it**. The documents, rules and signatures are identical everywhere.
 
 **Understand**
 - [Concepts](concepts.md) — home node, identities, connections, the transaction lifecycle
-- [Specification](../specification/) — the normative text
+- [Specification](../specification) — the normative text
 
 **Operate**
 - [Deployment](deployment.md) — HTTPS, Docker, systemd, backups, upgrades, monitoring
@@ -82,13 +82,13 @@ it**. The documents, rules and signatures are identical everywhere.
 
 **Prove it works**
 - [Conformance](conformance.md) — offline suites and the live node run
-- [Build an implementation](implementers.md) — for independent teams · [Implementations](../IMPLEMENTATIONS.md)
+- [Build an implementation](implementers.md) — for independent teams · [Implementations](IMPLEMENTATIONS.md)
 
 **Examples**
 - [Example agents](../examples/README.md) — buyer, supplier and logistics agents · [Operating the sandbox](../sandbox/README.md)
 
 **Contribute**
-- [Development and release](development.md) · [Roadmap](roadmap.md) · [Governance](../GOVERNANCE.md)
+- [Development and release](development.md) · [Roadmap](roadmap.md) · [Governance](GOVERNANCE.md)
 
 ## What works today
 

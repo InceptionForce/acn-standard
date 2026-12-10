@@ -54,7 +54,7 @@ The private part imports the public part, never the other way round:
    Extra data travels as a namespaced extension
    ([Extensions](reference/extensions.md)) that other nodes may ignore.
 4. A private feature becomes part of the protocol only through the public
-   change process in [GOVERNANCE.md](../GOVERNANCE.md), with schemas and
+   change process in [GOVERNANCE.md](GOVERNANCE.md), with schemas and
    conformance scenarios, never by being shipped first by one operator.
 
 There are two ways to build a node. Most operators **build on `open_acn`**:

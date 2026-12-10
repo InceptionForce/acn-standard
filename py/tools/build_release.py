@@ -22,12 +22,11 @@ from open_acn import __version__ as VERSION  # noqa: E402
 INCLUDED = (
     "specification",
     "README.md",
-    "GOVERNANCE.md",
-    "SECURITY.md",
     "LICENSE",
-    "CHANGELOG.md",
-    "COMPATIBILITY.md",
-    "RELEASE-CANDIDATE.md",
+    "docs/GOVERNANCE.md",
+    "docs/SECURITY.md",
+    "docs/CHANGELOG.md",
+    "docs/COMPATIBILITY.md",
 )
 
 

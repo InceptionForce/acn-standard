@@ -18,4 +18,4 @@ Exact definitions, for looking things up. To learn a task, start from a
 | [Command-line tools](cli.md) | `acn-conformance`, `acn-node` |
 | [Configuration](configuration.md) | Every environment variable and constructor setting |
 
-The normative text these pages summarize is in [`specification/`](../../specification/).
+The normative text these pages summarize is in [`specification/`](../../specification).
