@@ -23,6 +23,6 @@
 
 ## Before 1.0
 
-- Two independent implementations passing every profile ([IMPLEMENTATIONS.md](../IMPLEMENTATIONS.md)).
+- Two independent implementations passing every profile ([IMPLEMENTATIONS.md](IMPLEMENTATIONS.md)).
 - An external security review of the signing, proof and federation code.
 - Governance review and a transparent change process with outside maintainers.

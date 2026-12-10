@@ -3,12 +3,12 @@
 Every ACN implementation we know of, with the conformance runs it passes.
 Under [GOVERNANCE.md](GOVERNANCE.md), a profile becomes stable when **two
 independent** implementations pass it. Add yours with an
-[implementation report](.github/ISSUE_TEMPLATE/implementation-report.yml);
-see [Build an implementation](docs/implementers.md).
+[implementation report](../.github/ISSUE_TEMPLATE/implementation-report.yml);
+see [Build an implementation](implementers.md).
 
 | Implementation | Maintainer | Language | Lineage | Document | Sequences | Node profiles | Federation | Tested |
 |---|---|---|---|---|---|---|---|---|
-| [`acn-node`](py/src/open_acn/node/) (reference) | Worlako | Python | `open_acn` | ✅ | ✅ 36/36 | ✅ | ✅ with itself | 0.2.0 |
+| [`acn-node`](../py/src/open_acn/node) (reference) | Worlako | Python | `open_acn` | ✅ | ✅ 36/36 | ✅ | ✅ with itself | 0.2.0 |
 | ACN Cloud | Worlako | Python | `open_acn` | ✅ | ✅ | ✅ ¹ | ✅ with `acn-node`, both orders ¹ | 0.2.0 |
 | *your implementation* | | | | | | | | |
 

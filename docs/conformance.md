@@ -14,7 +14,7 @@
 
 Corpus paths are relative to `py/src/open_acn/`; the same files are in
 the release archive. A profile becomes stable only when two independent
-implementations pass it ([GOVERNANCE.md](../GOVERNANCE.md)). To test a new
+implementations pass it ([GOVERNANCE.md](GOVERNANCE.md)). To test a new
 implementation against a known-good one, pair it with the reference node.
 
 ## Running the offline suites in another language

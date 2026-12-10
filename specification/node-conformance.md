@@ -58,5 +58,5 @@ reports `conformant: true` for that version:
 - paired with an independent implementation — the reference node counts —
   in both orders, for the federation profile.
 
-Under [GOVERNANCE.md](../GOVERNANCE.md), a profile becomes stable once two
+Under [GOVERNANCE.md](../docs/GOVERNANCE.md), a profile becomes stable once two
 independent implementations conform to it.
