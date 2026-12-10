@@ -1,3 +1,5 @@
+export {ContractError, DOCUMENT_TYPES, checkEnvelope, validateEnvelope} from "./validation.js";
+
 export const ACN_VERSION = "0.1" as const;
 // Both must equal the Python SDK and the A2A binding in specification/a2a-binding.md;
 // a server rejects an A2A message whose extension URI or part media type differs.

@@ -1,8 +1,8 @@
-# ACN Standard 0.1
+# ACN 0.1 specification
 
 ## Scope
 
-ACN Standard defines portable commerce documents, their identifiers, the
+The ACN protocol defines portable commerce documents, their identifiers, the
 legal transitions between them, and how retries are handled. It is
 independent of agent framework, transport, hosting provider and system of
 record.

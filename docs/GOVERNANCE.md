@@ -1,6 +1,6 @@
 # Governance for the development draft
 
-ACN Standard is currently incubated by InceptionForce and is not represented as
+Open ACN is currently incubated by InceptionForce and is not represented as
 an independent industry standard.
 
 Normative changes require:

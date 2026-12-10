@@ -36,8 +36,9 @@ package-dir = {"" = "py/src"}
 [project.optional-dependencies]
 # Validating the corpus against the JSON Schemas, which is how the schemas and
 # the Python validator are kept from drifting apart. Not needed at runtime —
-# the library validates in Python.
-test = ["jsonschema>=4.23,<5"]
+# the library validates in Python. openapi-spec-validator checks
+# specification/openapi.json is a valid OpenAPI 3.1 document.
+test = ["jsonschema>=4.23,<5", "openapi-spec-validator>=0.7,<1"]
 # The MCP server (acn-mcp, open_acn.agent.server) for AI agents. The
 # toolkit underneath (open_acn.agent.AgentToolkit) needs nothing extra.
 mcp = ["mcp>=1.10,<2"]

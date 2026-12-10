@@ -43,10 +43,10 @@ lines of standard-library Python.
 | # | Do | Check with |
 |---|---|---|
 | 1 | Read [Concepts](concepts.md) and the [specification](../specification/overview.md) | — |
-| 2 | Envelope validation for all 22 document types | accept `conformance/valid/*`, reject `conformance/invalid/*` |
+| 2 | Envelope validation for all 22 document types | accept `conformance/valid/*`, reject `conformance/invalid/*`; then match the reference's verdicts on the mutated envelopes from `python py/tools/validator_cases.py cases.json` |
 | 3 | Canonical JSON, Ed25519 signatures, agent proofs | the [test vectors](getting-started/other-languages.md#test-vectors) |
 | 4 | The transaction state machine and idempotency | all 36 `conformance/sequences/*` ([format](conformance.md#running-the-offline-suites-in-another-language)) |
-| 5 | Registry, directory, connections, inbox over HTTP | `acn-conformance node https://your-node --admin-token …` |
+| 5 | Registry, directory, connections, inbox over HTTP, as described in [`openapi.json`](../specification/openapi.json) (generate your server stubs from it) | `acn-conformance node https://your-node --admin-token …` |
 | 6 | Federation | `acn-conformance node https://your-node … --peer <reference node>` and the reverse order |
 | 7 | Report your results | an [implementation report](../.github/ISSUE_TEMPLATE/implementation-report.yml) issue |
 
